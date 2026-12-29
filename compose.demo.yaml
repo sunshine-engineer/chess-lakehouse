@@ -1,0 +1,86 @@
+name: chess-spark-demo
+
+x-runner: &runner
+  build:
+    context: .
+    dockerfile: demo/Dockerfile
+  cpus: 2
+  mem_limit: 3g
+
+x-db: &db
+  PGHOST: postgres
+  PGDATABASE: chess_synthetic_demo
+
+services:
+  init-volume:
+    <<: *runner
+    user: "0:0"
+    command: [init]
+    volumes:
+      - pipeline:/data
+      - reports:/reports
+      - admin:/admin
+      - loader:/loader
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: chess_demo_admin
+      POSTGRES_DB: chess_synthetic_demo
+      POSTGRES_PASSWORD_FILE: /admin/password
+    volumes:
+      - database:/var/lib/postgresql/data
+      - admin:/admin:ro
+    depends_on:
+      init-volume:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "chess_demo_admin", "-d", "chess_synthetic_demo"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+
+  migrate: &migration
+    <<: *runner
+    command: [migrate]
+    environment:
+      <<: *db
+      PGUSER: chess_demo_admin
+    volumes:
+      - admin:/admin:ro
+      - loader:/loader:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  tests:
+    <<: *migration
+    profiles: [tests]
+    command: [tests]
+
+  spark-demo:
+    <<: *runner
+    command: [run]
+    environment:
+      <<: *db
+      PGUSER: chess_loader
+    volumes:
+      - pipeline:/data
+      - reports:/reports
+      - loader:/loader:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+
+networks:
+  default:
+    internal: true
+
+volumes:
+  pipeline:
+  reports:
+  database:
+  admin:
+  loader:

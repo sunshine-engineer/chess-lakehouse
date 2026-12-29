@@ -1,0 +1,19 @@
+name: Spark demo
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Publish twice and verify the warehouse
+        run: |
+          docker compose -f compose.demo.yaml run --build --rm spark-demo
+          docker compose -f compose.demo.yaml run --rm spark-demo
+          docker compose -f compose.demo.yaml exec -T postgres psql -U chess_demo_admin -d chess_synthetic_demo < demo/check.sql
+          runs=$(docker compose -f compose.demo.yaml exec -T postgres psql -U chess_demo_admin -d chess_synthetic_demo -Atc "SELECT count(*) FROM control.pipeline_runs WHERE status='complete'")
+          test "$runs" = 2
+      - name: Run pipeline tests
+        run: docker compose -f compose.demo.yaml run --build --rm tests

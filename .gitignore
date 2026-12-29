@@ -1,0 +1,15 @@
+.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/
+reports/
+*.log
+*.zst
+*.parquet
+*.dump
+*.sqlite*
+*.pgn
+!tests/fixtures/games.pgn
