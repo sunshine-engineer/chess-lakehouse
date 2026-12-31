@@ -1042,7 +1042,9 @@ final filesystem scans found zero Python package advisory IDs, down from 11.
 Java and operating system findings remain open.
 
 Run the [benchmark scheduler](benchmark.py) checks on the host with Python.
-The dry run prints the planned commands without launching any jobs.
+The unit tests need no dataset. Before the dry run, [generate the 10K
+dataset](#generate-larger-datasets) with the default seed of 42. The dry run
+reads its manifest and prints the planned commands without launching any jobs.
 
 ```sh
 python -m unittest discover -s tests -p test_benchmark.py

@@ -1,7 +1,7 @@
 # Chess Lakehouse publication checklist
 
-**Stages 1–3 complete. Stage 4 starts with a clean clone of the local
-candidate. Publication is pending.** The original 18 task
+**Stages 1–3 complete. Stage 4 local verification passed.
+GitHub checks and publication are pending.** The original 18 task
 IDs below map the engineering work to its evidence. Keep the release focused
 on the [one-command synthetic demo](README.md#run-the-demo) with Spark 3.5.10.
 Spark 4 remains an isolated experiment.
@@ -70,11 +70,36 @@ ratings, explaining the entire decline in this synthetic dataset.
 
 ### Stage 4 — Verify the candidate and publish (17, 02)
 
-- [ ] Clone that commit into a clean directory with fresh Compose volumes
-  and no local configuration. Follow the README twice. Run [SQL checks](demo/check.sql),
-  Ruff, full regressions and recovery. Restart PostgreSQL and verify two
-  complete runs, two facts, two rejects, one duplicate per run and one current
-  publication. Record the commit, commands, environment and timings.
+- [x] Verified `41432871600e5c02d79de3dd12ef01d45937f0e1` on 2026-12-31
+  using `git clone --no-local . <new-directory>` with no `.env`. Windows
+  host with PowerShell, Python 3.12.14, Docker 29.10.1 (Linux, 12 CPUs, 7.57 GiB),
+  Compose 5.8.1. Used fresh volumes and separate projects for each workload
+  via `docker compose -p <project> -f compose.demo.yaml`. Build caches were
+  available and workloads overlapped. Timings measure verification only.
+- [x] Ran `run --build --rm spark-demo` twice (253.7 s and 72.6 s including
+  builds). Ran [README queries](README.md#explore-the-two-games) and
+  [SQL checks](demo/check.sql) before and after `restart postgres` and
+  `up -d --wait postgres`. Both runs completed with one duplicate each.
+  One current publication retained two facts and two rejects. Only one
+  published game was played in January.
+- [x] `run --build --rm tests` passed all 95 tests in 216.52 s. Ruff 0.14.10
+  passed `ruff check .` and `ruff format --check .` on 40 files.
+  Host unittest discovery passed four benchmark and nine security tests.
+- [x] Generated 10K games with seed 42 and ran `benchmark process` for
+  `python`, `python_mp` and `spark`, then `benchmark compare` (322.5 s total).
+  All engines agreed on 9,880 accepted, 20 rejected, 100 duplicates and all
+  five analytical reports. The [scheduler dry run](README.md#run-the-tests)
+  failed without the manifest and passed after generation. Clarified the
+  prerequisite in the working README after cloning.
+- [x] Repeated the [recovery tests](README.md#spark-recovery-and-idempotency)
+  with `CHESS_RECOVERY_10K=1` and `PYTEST_ADDOPTS="-s -k test_v2_spark_recovery"`.
+  All three passed in 225.23 s, including checkpoint validation, rollback,
+  resume and replay. These are reruns of tests included in the 95 above.
+- [x] Reviewed the README and checklist changes after verification. Only
+  documentation changed. Identify this revision with
+  `git log -1 --format=%H --grep="^Release-Candidate: chess-source-02$"`.
+- Before publishing, verify that Gitleaks and the Trivy gate passed for
+  the exact commit being pushed. Repeat both checks if the commit changes.
 - [ ] Confirm the intended GitHub destination and owner approval before pushing.
   Verify demo and security CI on the candidate, inspect both Mermaid diagrams
   on GitHub and record links to the checks. Task 02 passed local rendering.
@@ -114,5 +139,4 @@ ratings, explaining the entire decline in this synthetic dataset.
   parser-only measurements.
 - After the parser change, each Spark version passed 95 tests and three
   recovery reruns. The 13 host tests, Ruff, two fixture publications,
-  22 cross-engine checks and 11 prior-result comparisons passed. Stage 4
-  repeats verification from the release commit.
+  22 cross-engine checks and 11 prior-result comparisons passed.
