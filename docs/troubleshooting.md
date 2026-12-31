@@ -9,11 +9,11 @@ docker compose -f compose.demo.yaml ps -a
 docker compose -f compose.demo.yaml logs --tail 50 init-volume postgres migrate
 ```
 
-The initializer and migration service should exit successfully. PostgreSQL should remain healthy. If a prerequisite failed, inspect its first error before retrying the [quick start](../README.md#run-the-demo). Avoid `down -v` during diagnosis because it removes named volumes.
+The initializer and migration service should exit successfully. PostgreSQL should remain healthy. If a prerequisite failed, inspect its first error before retrying the [quick start](demo.md#run-the-demo). Avoid `down -v` during diagnosis because it removes named volumes.
 
 ## Find the latest Spark run
 
-[Open psql](../README.md#explore-the-two-games) and run the following query.
+[Open psql](demo.md#explore-the-two-games) and run the following query.
 
 ```sql
 SELECT r.run_id, r.source_month, r.status, r.heartbeat_at, r.error,
@@ -31,13 +31,13 @@ A completed run can show false after a newer publication replaces it. If the lat
 
 | Symptom | Next action |
 |---|---|
-| No run row | Check initialization, migration and archive selection. For generated data, confirm the requested size, seed, month and manifest match the [generator output](../README.md#generate-larger-datasets). |
+| No run row | Check initialization, migration and archive selection. For generated data, confirm the requested size, seed, month and manifest match the [generator output](analytics.md#generate-larger-datasets). |
 | Running with an old heartbeat | Check active containers and PostgreSQL locks. A killed driver can leave a running row. Confirm there is no live writer before recovery. |
-| Reject ratio or duplicate conflict | Inspect the run error and original input against the [quality policy](../README.md#duplicate-and-data-quality-policy). A rolled-back publication leaves the previously published rejects for the same archive intact. |
-| Resume refuses configuration or code | Restore the original environment and input or start a fresh run. The demo command creates a new ID. Explicit resume uses the [workflow API](../README.md#spark-recovery-and-idempotency). |
+| Reject ratio or duplicate conflict | Inspect the run error and original input against the [quality policy](reliability.md#duplicate-and-data-quality-policy). A rolled-back publication leaves the previously published rejects for the same archive intact. |
+| Resume refuses configuration or code | Restore the original environment and input or start a fresh run. The demo command creates a new ID. Explicit resume uses the [workflow API](reliability.md#spark-recovery-and-idempotency). |
 | Checkpoint checksum or marker failure | Restore verified files or start fresh. Creating a marker manually cannot validate Parquet contents. |
 | Report file missing after commit | Check the database report below. Replaying solely to recreate a file would replace the publication. |
-| No jobs visible | Check the [History Server](../README.md#inspect-completed-spark-jobs) project and event volume. A retry reusing all transformed shards can skip Spark entirely. |
+| No jobs visible | Check the [History Server](spark.md#inspect-completed-spark-jobs) project and event volume. A retry reusing all transformed shards can skip Spark entirely. |
 
 ```sql
 SELECT p.source_month, p.run_id, p.accepted_games,

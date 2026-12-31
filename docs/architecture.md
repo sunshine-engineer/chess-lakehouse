@@ -1,6 +1,6 @@
 # Architecture and engineering trade-offs
 
-[Run the demo](../README.md#run-the-demo) · [Pipeline diagram](../README.md#how-a-game-reaches-the-warehouse) · [Data dictionary](data-dictionary.md)
+[Run the demo](demo.md#run-the-demo) · [Pipeline diagram](pipeline.md#how-a-game-reaches-the-warehouse) · [Data dictionary](data-dictionary.md)
 
 The unit of publication is one engine and one source month. The unit of recovery is smaller, a shard of numbered PGN records. This lets a failed load reuse work while readers keep querying the previous publication.
 
@@ -30,7 +30,7 @@ The [defaults](../src/chess_lakehouse/optimized/settings.py) are **2 input parti
 
 **Measured.** The [24 recorded trials](../experiments/partitioning/trials.csv) held input at `keep` and width at two on `local[2]`. Two output partitions gave the lowest median writer time on balanced and skewed 10K data (2.39 s and 2.18 s). Sixteen left 71 of 80 writer tasks empty per run. Four had the lowest balanced end-to-end median, but its range overlapped two. Keep two writers for this setup. These trials do not establish the best input setting.
 
-**Engine choice.** The [2,000-game pilot](../README.md#benchmark-findings) measured Python at 4.383 s, multiprocessing at 6.538 s and Spark at 38.519 s, one run each. Start with Python for similar small batches. A crossover point remains unknown. [Repeat the benchmark](../README.md#repeat-a-benchmark) at the target size with identical inputs and validate the results before comparing speed.
+**Engine choice.** In [18 controlled runs](benchmarks.md#current-three-engine-comparison), multiprocessing finished first at 10K and 100K games. Serial Python used the least CPU and memory and won the earlier [2,000-game pilot](benchmarks.md#pilot-with-2000-games). These local trials cannot predict a cluster crossover point. [Repeat the benchmark](benchmarks.md#repeat-a-benchmark) at the target size with identical inputs and validate the results before comparing speed.
 
 ## What commits together?
 
@@ -45,4 +45,4 @@ The [workflow](../src/chess_lakehouse/optimized/workflow.py) takes a run file lo
 
 A correction can release an ID owned by that month. A previously skipped collision in another archive needs a replay to become eligible. The system does not automatically backfill it.
 
-See the [failure experiments](../README.md#spark-recovery-and-idempotency) and [troubleshooting steps](troubleshooting.md). A future deployment could benchmark shared storage and concurrent loading. Neither cluster scaling nor automatic failover has been demonstrated here.
+See the [failure experiments](reliability.md#spark-recovery-and-idempotency) and [troubleshooting steps](troubleshooting.md). A future deployment could benchmark shared storage and concurrent loading. Neither cluster scaling nor automatic failover has been demonstrated here.

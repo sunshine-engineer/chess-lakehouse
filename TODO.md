@@ -1,10 +1,7 @@
 # Chess Lakehouse publication checklist
 
-**Stages 1–3 complete. Stage 4 local verification passed.
-GitHub checks and publication are pending.** The original 18 task
-IDs below map the engineering work to its evidence. Keep the release focused
-on the [one-command synthetic demo](README.md#run-the-demo) with Spark 3.5.10.
-Spark 4 remains an isolated experiment.
+**Private verification passed for [`0cdc280`](https://github.com/sunshine-engineer/chess-lakehouse/commit/0cdc280c6e71d9c9cd0c0ead854ba964c828a9e4). Public release is pending.**
+The default demo uses Spark 3.5.10. Spark 4 remains an isolated experiment.
 
 ## Final stages
 
@@ -13,7 +10,7 @@ Spark 4 remains an isolated experiment.
 - [x] All five [SQL reports](sql/analytics/) passed. All 32 result rows
   matched an independent replay of both PGN archives using python-chess.
   Both archive hashes and accepted counts matched `control.month_publications`.
-  Reproduce with the [two-month lab](README.md#explore-two-months-with-sql).
+  Reproduce with the [two-month lab](docs/analytics.md#explore-two-months-with-sql).
   Reuse February if seed 43 already exists.
 
 | Spark publication | Input | Accepted | Rejected | Duplicates | Missing ratings |
@@ -42,7 +39,7 @@ ratings, explaining the entire decline in this synthetic dataset.
   The isolated [mismatch test](tests/test_v2_postgres.py)
   `test_all_engines_semantically_equal_and_groups_do_not_mix` passed.
   It detected a one-move difference despite equal row counts.
-- [x] Published [medians, ranges, controls and engine guidance](README.md#benchmark-findings).
+- [x] Published [medians, ranges, controls and engine guidance](docs/benchmarks.md#benchmark-findings).
   Sanitized [10K](experiments/engines/10k.json) and
   [100K](experiments/engines/100k.json) samples reproduced the original
   summaries. Multiprocessing led both sizes. The prior 1M study remains historical.
@@ -53,7 +50,7 @@ ratings, explaining the entire decline in this synthetic dataset.
   reconciled the fixture, pins, image inventory and Maven metadata. Verified
   [LICENSE](LICENSE) and [notices](THIRD_PARTY_NOTICES.md) in both default
   application images. Keep binary redistribution and hosted use on hold.
-- [x] [Trivy gate](README.md#dependency-and-image-security) passed with
+- [x] [Trivy gate](docs/development.md#dependency-and-image-security) passed with
   0 new blockers and 203 existing exceptions. Maintainer to review the
   [10 critical CVEs](docs/critical-risk-review.md) before publication and
   weekly from 2027-01-04. [Spark 4](experiments/spark4/risk-review.md) stays isolated.
@@ -77,7 +74,7 @@ ratings, explaining the entire decline in this synthetic dataset.
   via `docker compose -p <project> -f compose.demo.yaml`. Build caches were
   available and workloads overlapped. Timings measure verification only.
 - [x] Ran `run --build --rm spark-demo` twice (253.7 s and 72.6 s including
-  builds). Ran [README queries](README.md#explore-the-two-games) and
+  builds). Ran [README queries](docs/demo.md#explore-the-two-games) and
   [SQL checks](demo/check.sql) before and after `restart postgres` and
   `up -d --wait postgres`. Both runs completed with one duplicate each.
   One current publication retained two facts and two rejects. Only one
@@ -88,10 +85,10 @@ ratings, explaining the entire decline in this synthetic dataset.
 - [x] Generated 10K games with seed 42 and ran `benchmark process` for
   `python`, `python_mp` and `spark`, then `benchmark compare` (322.5 s total).
   All engines agreed on 9,880 accepted, 20 rejected, 100 duplicates and all
-  five analytical reports. The [scheduler dry run](README.md#run-the-tests)
+  five analytical reports. The [scheduler dry run](docs/development.md#run-the-tests)
   failed without the manifest and passed after generation. Clarified the
-  prerequisite in the working README after cloning.
-- [x] Repeated the [recovery tests](README.md#spark-recovery-and-idempotency)
+  prerequisite in the [test instructions](docs/development.md#run-the-tests).
+- [x] Repeated the [recovery tests](docs/reliability.md#spark-recovery-and-idempotency)
   with `CHESS_RECOVERY_10K=1` and `PYTEST_ADDOPTS="-s -k test_v2_spark_recovery"`.
   All three passed in 225.23 s, including checkpoint validation, rollback,
   resume and replay. These are reruns of tests included in the 95 above.
@@ -100,30 +97,24 @@ ratings, explaining the entire decline in this synthetic dataset.
   `git log -1 --format=%H --grep="^Release-Candidate: chess-source-02$"`.
 - Before publishing, verify that Gitleaks and the Trivy gate passed for
   the exact commit being pushed. Repeat both checks if the commit changes.
-- [ ] Confirm the intended GitHub destination and owner approval before pushing.
-  Verify demo and security CI on the candidate, inspect both Mermaid diagrams
-  on GitHub and record links to the checks. Task 02 passed local rendering.
-  Verify public visibility and the quick start after the approved release.
-
-### Stage 5 — Rehearse the interview demo (18)
-
-- [ ] Rehearse five minutes covering the analyst's question, architecture,
-  a live query, an idempotent rerun and one measured trade-off. Demonstrate
-  [failure recovery](README.md#spark-recovery-and-idempotency) separately.
-- [ ] Prepare evidence-backed answers on Spark startup, shuffles, duplicates,
-  historical corrections and scaling. Distinguish synthetic evidence from
-  real-world claims. Record rehearsal time and any remaining issues.
+- [x] Verified the private GitHub push of `0cdc280`. The [demo workflow](https://github.com/sunshine-engineer/chess-lakehouse/actions/runs/52882368785)
+  published twice and passed 95 tests. The [security workflow](https://github.com/sunshine-engineer/chess-lakehouse/actions/runs/52882368752)
+  passed with 203 baseline exceptions and zero blockers.
+- [ ] Review the differences between hosted and local Trivy reports before release.
+- [ ] Upload the social preview and inspect both diagrams in GitHub's browser view.
+- [ ] Verify hosted checks for the final revision. Obtain owner approval before
+  changing visibility, then verify the public quick start.
 
 ## Completed engineering work
 
 | Original tasks | Evidence |
 |---|---|
-| 01–03 · Product and diagrams | [Use case and fixture](README.md#explore-the-two-games), [architecture](README.md#how-a-game-reaches-the-warehouse) and [dimensional model](README.md#dimensional-model). Local diagrams checked against implementation and keys. GitHub rendering remains in Stage 4. |
+| 01–03 · Product and diagrams | [Use case and fixture](docs/demo.md#explore-the-two-games), [architecture](docs/pipeline.md#how-a-game-reaches-the-warehouse) and [dimensional model](docs/pipeline.md#dimensional-model). Local diagrams checked against implementation and keys. GitHub rendering remains in Stage 4. |
 | 04–05 · Inputs and execution | [Seeded generator](demo/generate.py) reproduced 10K, 100K and 1M checksums. The [shared CLI](demo/engines_cli.py) published equivalent results across three engines. |
-| 06–08 · Analytics and measurement | Five reports validated in Stage 1. [Controlled 10K and 100K benchmarks](README.md#benchmark-findings) and the mismatch test passed in Stage 2. |
-| 09–10 · Spark observability | [History Server](README.md#inspect-completed-spark-jobs), [24 partition trials](experiments/partitioning/trials.csv) on balanced and skewed inputs, and [97 tasks from the 1M run](experiments/partitioning/history-1m.csv). |
-| 11–12 · Reliability and quality | [Recovery tests](tests/test_v2_spark_recovery.py) cover interrupted writes, loads and resume. [Quality rules](README.md#duplicate-and-data-quality-policy) cover conflicts, corrections, cross-month ownership and failed publication. |
-| 13–15 · Maintainability | [Repository layout](README.md#repository-layout), [Ruff and demo CI](.github/workflows/spark-demo.yml), [architecture decisions](docs/architecture.md), [data dictionary](docs/data-dictionary.md) and [troubleshooting](docs/troubleshooting.md). |
+| 06–08 · Analytics and measurement | Five reports validated in Stage 1. [Controlled 10K and 100K benchmarks](docs/benchmarks.md#benchmark-findings) and the mismatch test passed in Stage 2. |
+| 09–10 · Spark observability | [History Server](docs/spark.md#inspect-completed-spark-jobs), [24 partition trials](experiments/partitioning/trials.csv) on balanced and skewed inputs, and [97 tasks from the 1M run](experiments/partitioning/history-1m.csv). |
+| 11–12 · Reliability and quality | [Recovery tests](tests/test_v2_spark_recovery.py) cover interrupted writes, loads and resume. [Quality rules](docs/reliability.md#duplicate-and-data-quality-policy) cover conflicts, corrections, cross-month ownership and failed publication. |
+| 13–15 · Maintainability | [Repository layout](docs/pipeline.md#repository-layout), [Ruff and demo CI](.github/workflows/spark-demo.yml), [architecture decisions](docs/architecture.md), [data dictionary](docs/data-dictionary.md) and [troubleshooting](docs/troubleshooting.md). |
 | 16 · Release groundwork | GPL-3.0-or-later selected for original code. [Dependency upgrades](docs/dependency-upgrade.md), [critical risk review](docs/critical-risk-review.md), [Trivy automation](.github/workflows/security.yml) and [source audit](docs/release-audit.md) completed. |
 
 ### Additional verification and optimization
@@ -131,7 +122,7 @@ ratings, explaining the entire decline in this synthetic dataset.
 - The [isolated Spark 4 lab](experiments/spark4/README.md) compared 3.5.10
   and 4.3.0 at 10K and 1M. [50 blocked package matches](experiments/spark4/blocked.csv)
   mapped to 33 CVEs per candidate image.
-- The [revised duplicate check](README.md#million-game-duplicate-validation)
+- The [revised duplicate check](docs/reliability.md#million-game-duplicate-validation)
   ran in 3.49 seconds during one 1M publication with nested loops enabled.
   All 11 reference results matched.
 - [Parser trials](experiments/parser/trials.csv) reduced median time by

@@ -60,4 +60,4 @@ trivy image --scanners vuln chess-audit-tests
 docker compose -p chess-audit -f compose.demo.yaml down
 ```
 
-Scan the PostgreSQL image shown by Compose as well. Use the [10K recovery procedure](../README.md#spark-recovery-and-idempotency) and [engine comparison](../README.md#compare-three-engines-on-the-same-10000-games) for broader validation. Back up valuable databases before upgrading. The volume test here used disposable synthetic data.
+Scan the PostgreSQL image shown by Compose as well. Use the [10K recovery procedure](reliability.md#spark-recovery-and-idempotency) and [engine comparison](analytics.md#compare-three-engines-on-the-same-10000-games) for broader validation. Back up valuable databases before upgrading. The volume test here used disposable synthetic data.

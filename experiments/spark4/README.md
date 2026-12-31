@@ -49,7 +49,7 @@ Test suite durations include concurrent activity and are unsuitable for timing c
 See the [runtime risk review](risk-review.md) and [50 blocked matches](blocked.csv)
 for the affected features, package versions and remediation priorities.
 
-Run the [normal security workflow](../../README.md#dependency-and-image-security)
+Run the [normal security workflow](../../docs/development.md#dependency-and-image-security)
 once to populate both Trivy databases. Then run `python -m experiments.spark4.scan`
 without another cache refresh. The script builds dedicated `chesslab3x` and
 `chesslab4x` images and writes four JSON reports and a findings CSV under
@@ -131,8 +131,8 @@ local jobs cannot predict sustained throughput on a warm cluster.
 This historical follow-up used the same January seed and resource caps at both sizes.
 The commands below preserve the earlier planner workaround. For new runs
 omit `--avoid-nested-loops` on both commands and use the
-[updated duplicate check](../../README.md#million-game-duplicate-validation).
-Generate any missing datasets using the [generator](../../README.md#generate-larger-datasets).
+[updated duplicate check](../../docs/reliability.md#million-game-duplicate-validation).
+Generate any missing datasets using the [generator](../../docs/analytics.md#generate-larger-datasets).
 Run sequentially from the repository root.
 
 ```powershell

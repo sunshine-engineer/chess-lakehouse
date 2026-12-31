@@ -1,7 +1,7 @@
 # Reproduce the 10K output experiment
 
 Start in the repository root with Docker Compose, PowerShell and the
-[seed-42 archive](../../README.md#generate-larger-datasets). Use fresh project
+[seed-42 archive](../../docs/analytics.md#generate-larger-datasets). Use fresh project
 names. The two projects need separate volumes because the framing cache key
 does not distinguish the experimental layout from the normal one.
 
@@ -53,7 +53,7 @@ JSON rows for the [six warehouse queries](../../src/chess_lakehouse/optimized/co
 and [five analytical queries](../../sql/analytics/) with the earlier 10K
 reference. These checks run outside the processing timer.
 
-Use the [History Server](../../README.md#inspect-completed-spark-jobs) for
+Use the [History Server](../../docs/spark.md#inspect-completed-spark-jobs) for
 one project at a time. Match new runs by the pipeline ID in each application
 name. The IDs in the CSV belong to the original measurements.
 

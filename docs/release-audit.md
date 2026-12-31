@@ -155,7 +155,7 @@ The source-code license grant does not assign new rights to third-party data. Av
 - Reviewed the single reachable commit and nonignored candidate files. Gitleaks 8.24.3 found no leaks in the two source snapshots. This does not cover ignored files, local volumes or future commits. Review commit author details before pushing.
 - [Bootstrap](../demo/bootstrap.py) creates random passwords in named volumes. The [Git exclusions](../.gitignore) cover environment files, datasets and reports. The [Docker allowlist](../.dockerignore) includes the small fixture. Review any new files matching the allowed patterns.
 - The current index omits required files including `demo/bootstrap.py`, `src/chess_lakehouse/checksums.py`, `requirements-dev.txt`, SQL queries, tests and these documents. Review `git status --short --untracked-files=all` and the staged diff. Verify the license and notices are included.
-- Before tagging, build from a fresh clone with empty volumes. Run [quality checks](../README.md#lint-and-format-python), [regressions](../README.md#run-the-tests), [recovery](../README.md#spark-recovery-and-idempotency) and two fixture publications. Regenerate the inventory after changing images.
+- Before tagging, build from a fresh clone with empty volumes. Run [quality checks](development.md#lint-and-format-python), [regressions](development.md#run-the-tests), [recovery](reliability.md#spark-recovery-and-idempotency) and two fixture publications. Regenerate the inventory after changing images.
 - The original build omitted the project license and notices. The current
   [Docker allowlist](../.dockerignore) and [Dockerfile](../demo/Dockerfile)
   include both files. Binary redistribution still requires separate review.

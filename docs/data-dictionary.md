@@ -1,6 +1,6 @@
 # Chess warehouse data dictionary
 
-[Open psql](../README.md#explore-the-two-games) · [Dimensional diagram](../README.md#dimensional-model) · [Architecture](architecture.md)
+[Open psql](demo.md#explore-the-two-games) · [Dimensional diagram](pipeline.md#dimensional-model) · [Architecture](architecture.md)
 
 Use one schema per analysis. `warehouse_python`, `warehouse_python_mp` and `warehouse_spark` are parallel implementations of the [same model](../src/chess_lakehouse/optimized/migrate.py). Combining their rows can triple-count games. Types below use PostgreSQL names. **?** marks nullable fields. Timestamps use `timestamptz`.
 
@@ -93,7 +93,7 @@ Each row describes one date, player identity, opening or time control. Each firs
 | run_shards, one committed load per run and shard | `run_id` text + `shard_id` integer PK, `checksum` text, `row_count` bigint, `loaded_at` timestamptz | File-list fingerprint, staged record count and load time. A receipt does not imply publication. |
 | month_publications, one current pointer per engine and archive | `engine` text + `source_month` date PK, `run_id`, `source_sha256` text, `accepted_games` bigint, `published_at` timestamptz | Current committed run, archive digest, accepted count and publication time. |
 
-Use `month_publications` for current totals. Summing completed runs counts replays repeatedly. The run report reconciles `input_games = accepted_games + rejected_games + duplicate_games`. Duplicates combine within-month repeats and cross-month collisions. See [quality rules](../README.md#duplicate-and-data-quality-policy).
+Use `month_publications` for current totals. Summing completed runs counts replays repeatedly. The run report reconciles `input_games = accepted_games + rejected_games + duplicate_games`. Duplicates combine within-month repeats and cross-month collisions. See [quality rules](reliability.md#duplicate-and-data-quality-policy).
 
 ## Intermediate records and views
 
