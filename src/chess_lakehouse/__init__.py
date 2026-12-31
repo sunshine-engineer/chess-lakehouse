@@ -1,1 +1,1 @@
-"""Single-month, chunked chess data pipeline."""
+"""Chess archive parsing and resumable Python, multiprocessing and Spark pipelines."""

@@ -1,7 +1,7 @@
 """Group-scoped benchmark evidence and natural-key equality across historical models."""
+
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from statistics import median
 
@@ -25,70 +25,165 @@ QUERIES = {
 }
 
 
-def compare(group, reports=Path('/reports'), required_engines=ENGINES):
+def comparison_queries():
+    """Use the same five SQL reports analysts run, with engine-specific identifiers."""
+    directory = Path(__file__).resolve().parents[3] / "sql" / "analytics"
+    reports = sorted(directory.glob("*.sql"))
+    if len(reports) != 5:
+        raise ValueError("Expected five analytical reports in sql/analytics")
+    queries = QUERIES.copy()
+    for path in reports:
+        statement = path.read_text(encoding="utf-8").strip().removesuffix(";")
+        queries[path.stem] = statement.replace("warehouse_spark.", "{s}.").replace(
+            "p.engine = 'spark'", "p.engine = {engine}"
+        )
+    return queries
+
+
+def compare(group, reports=Path("/reports"), required_engines=ENGINES):
     with connect() as conn:
         for engine in sorted(required_engines):
-            if not conn.execute("SELECT pg_try_advisory_xact_lock(hashtext(%s))", ('chess-v2-'+engine,)).fetchone()[0]:
-                raise ValueError('comparison cannot race an active publication')
-        rows = conn.execute("""SELECT engine,report FROM control.pipeline_runs
+            if not conn.execute(
+                "SELECT pg_try_advisory_xact_lock(hashtext(%s))", ("chess-v2-" + engine,)
+            ).fetchone()[0]:
+                raise ValueError("comparison cannot race an active publication")
+        rows = conn.execute(
+            """SELECT engine,report FROM control.pipeline_runs
             WHERE benchmark_group=%s AND status='complete' AND report->>'resumed'='false'
-            ORDER BY finished_at""", (group,)).fetchall()
-        groups = {engine:[report for name,report in rows if name==engine] for engine in required_engines}
+            ORDER BY finished_at""",
+            (group,),
+        ).fetchall()
+        groups = {
+            engine: [report for name, report in rows if name == engine]
+            for engine in required_engines
+        }
         if any(not values for values in groups.values()):
-            raise ValueError('every required engine needs a fresh successful sample in this benchmark group')
-        signatures = {(r['source_sha256'],r['config_hash'],r['code_hash'],r['image_id'],
-                       r['cpu_limit'],r['memory_limit_mib'],r['runtime']['architecture'],r['runtime']['kernel'])
-                      for values in groups.values() for r in values}
+            raise ValueError(
+                "every required engine needs a fresh successful sample in this benchmark group"
+            )
+        signatures = {
+            (
+                r["source_sha256"],
+                r["config_hash"],
+                r["code_hash"],
+                r["image_id"],
+                r["cpu_limit"],
+                r["memory_limit_mib"],
+                r["runtime"]["architecture"],
+                r["runtime"]["kernel"],
+            )
+            for values in groups.values()
+            for r in values
+        }
         if len(signatures) != 1:
-            raise ValueError('group mixes source, code, image, configuration or resource limits')
+            raise ValueError("group mixes source, code, image, configuration or resource limits")
         histories = []
         for engine in required_engines:
-            histories.append(conn.execute('SELECT source_month,source_sha256 FROM control.month_publications WHERE engine=%s ORDER BY source_month', (engine,)).fetchall())
+            latest = groups[engine][-1]
+            if not conn.execute(
+                """SELECT 1 FROM control.month_publications
+                    WHERE engine=%s AND source_month=%s AND run_id=%s AND source_sha256=%s""",
+                (engine, latest["source_month"] + "-01", latest["run_id"], latest["source_sha256"]),
+            ).fetchone():
+                raise ValueError(
+                    f"{engine} has a newer publication. Rerun this group before comparing."
+                )
+            histories.append(
+                conn.execute(
+                    "SELECT source_month,source_sha256 FROM control.month_publications WHERE engine=%s ORDER BY source_month",
+                    (engine,),
+                ).fetchall()
+            )
         if any(history != histories[0] for history in histories):
-            raise ValueError('engines have different published archive histories')
+            raise ValueError("engines have different published archive histories")
         equality = {}
         reference = required_engines[0]
+        queries = comparison_queries()
         for engine in required_engines[1:]:
-            for table, template in QUERIES.items():
-                left = sql.SQL(template).format(s=sql.Identifier(schema_for(reference)))
-                right = sql.SQL(template).format(s=sql.Identifier(schema_for(engine)))
-                for a,b in ((left,right),(right,left)):
-                    if conn.execute(sql.SQL('SELECT EXISTS(({}) EXCEPT ALL ({}))').format(a,b)).fetchone()[0]:
-                        raise ValueError(f'semantic model mismatch: {reference}/{engine}/{table}')
-                equality[engine+'/'+table] = True
+            for table, template in queries.items():
+                left = sql.SQL(template).format(
+                    s=sql.Identifier(schema_for(reference)), engine=sql.Literal(reference)
+                )
+                right = sql.SQL(template).format(
+                    s=sql.Identifier(schema_for(engine)), engine=sql.Literal(engine)
+                )
+                for a, b in ((left, right), (right, left)):
+                    if conn.execute(
+                        sql.SQL("SELECT EXISTS(({}) EXCEPT ALL ({}))").format(a, b)
+                    ).fetchone()[0]:
+                        raise ValueError(f"semantic model mismatch: {reference}/{engine}/{table}")
+                equality[engine + "/" + table] = True
         summary = {}
         for engine, samples in groups.items():
             summary[engine] = dict(samples=len(samples))
-            for metric in ('elapsed_seconds','input_games_per_second','container_cpu_seconds',
-                           'container_peak_memory_mib','model_bytes','parquet_bytes'):
+            for metric in (
+                "elapsed_seconds",
+                "input_games_per_second",
+                "container_cpu_seconds",
+                "container_peak_memory_mib",
+                "model_bytes",
+                "parquet_bytes",
+            ):
                 values = [s[metric] for s in samples if s[metric] is not None]
-                summary[engine]['median_'+metric] = median(values) if values else None
+                summary[engine]["median_" + metric] = median(values) if values else None
         plans = {}
         for engine in required_engines:
-            month = groups[engine][-1]['source_month']+'-01'
-            plans[engine] = conn.execute(sql.SQL('EXPLAIN(ANALYZE,BUFFERS,FORMAT JSON) SELECT speed,count(*) FROM {}.fact_game WHERE source_month=%s::date GROUP BY speed').format(sql.Identifier(schema_for(engine))), (month,)).fetchone()[0]
-        result = dict(benchmark_group=group, summary=summary, equality=equality,
-                      samples=groups, histories=histories[0], query_plans=plans,
-                      measurement='parse typed Parquet, COPY, model publication; shared source preparation excluded')
+            month = groups[engine][-1]["source_month"] + "-01"
+            plans[engine] = conn.execute(
+                sql.SQL(
+                    "EXPLAIN(ANALYZE,BUFFERS,FORMAT JSON) SELECT speed,count(*) FROM {}.fact_game WHERE source_month=%s::date GROUP BY speed"
+                ).format(sql.Identifier(schema_for(engine))),
+                (month,),
+            ).fetchone()[0]
+        result = dict(
+            benchmark_group=group,
+            summary=summary,
+            equality=equality,
+            samples=groups,
+            histories=histories[0],
+            query_plans=plans,
+            measurement="parse typed Parquet, COPY, model publication; shared source preparation excluded",
+        )
         # DATE values occur only in the small history manifest, not game data.
-        result['histories'] = [(str(month),checksum) for month,checksum in result['histories']]
+        result["histories"] = [(str(month), checksum) for month, checksum in result["histories"]]
         reports = Path(reports)
-        atomic_json(reports/'comparison-v2.json', result)
-        lines = ['# Optimized historical pipeline comparison','',f'Benchmark group: `{group}`.','',
-                 '| Median metric | '+' | '.join(required_engines)+' |', '|---|'+ '---:|'*len(required_engines)]
-        metrics = [('samples','Fresh samples'),('median_elapsed_seconds','Processing seconds'),
-                   ('median_input_games_per_second','Input games/second'),('median_container_cpu_seconds','Client CPU seconds'),
-                   ('median_container_peak_memory_mib','Container peak memory MiB'),
-                   ('median_model_bytes','Historical PostgreSQL bytes'),('median_parquet_bytes','Typed Parquet bytes')]
-        for name,label in metrics:
+        atomic_json(reports / "comparison-v2.json", result)
+        lines = [
+            "# Optimized historical pipeline comparison",
+            "",
+            f"Benchmark group: `{group}`.",
+            "",
+            "| Median metric | " + " | ".join(required_engines) + " |",
+            "|---|" + "---:|" * len(required_engines),
+        ]
+        metrics = [
+            ("samples", "Fresh samples"),
+            ("median_elapsed_seconds", "Processing seconds"),
+            ("median_input_games_per_second", "Input games/second"),
+            ("median_container_cpu_seconds", "Client CPU seconds"),
+            ("median_container_peak_memory_mib", "Container peak memory MiB"),
+            ("median_model_bytes", "Historical PostgreSQL bytes"),
+            ("median_parquet_bytes", "Typed Parquet bytes"),
+        ]
+        for name, label in metrics:
             values = [summary[e][name] for e in required_engines]
-            lines.append('| '+label+' | '+' | '.join('n/a' if v is None else str(round(v,3)) for v in values)+' |')
-        lines += ['', 'All active fact, dimension and reject rows match semantically across engines.',
-                  'Warehouse surrogate numbers and run timestamps are intentionally excluded; natural keys and game-time attributes are compared.',
-                  'Sources and complete archive histories match. Samples with changed code, images, settings or limits are rejected.',
-                  'Download and shared framing are separately reported preparation work, excluded from these engine timings.',
-                  'Spark startup/shutdown is included. PostgreSQL CPU/memory is not included in client cgroup metrics.',
-                  'These are local measurements; no claim of validated 30 GB/month or multi-year production throughput is made.','']
-        (reports/'comparison-v2.md').write_text('\n'.join(lines))
-        event('comparison_complete', group=group, summary=summary, equality=equality)
+            lines.append(
+                "| "
+                + label
+                + " | "
+                + " | ".join("n/a" if v is None else str(round(v, 3)) for v in values)
+                + " |"
+            )
+        lines += [
+            "",
+            "Active facts, dimensions, rejects and all five analytical reports match across engines.",
+            "Warehouse surrogate numbers and run timestamps are intentionally excluded; natural keys and game-time attributes are compared.",
+            "Sources and complete archive histories match. Samples with changed code, images, settings or limits are rejected.",
+            "Download and shared framing are separately reported preparation work, excluded from these engine timings.",
+            "Spark startup/shutdown is included. PostgreSQL CPU/memory is not included in client cgroup metrics.",
+            "Interpret these results for the recorded input and container limits.",
+            "",
+        ]
+        (reports / "comparison-v2.md").write_text("\n".join(lines))
+        event("comparison_complete", group=group, summary=summary, equality=equality)
         return result

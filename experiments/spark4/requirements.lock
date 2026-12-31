@@ -1,0 +1,10 @@
+# Isolated candidate. Keep non-Spark versions aligned with the root lock.
+chess==1.11.2
+python-chess==1.999
+zstandard==0.25.0
+pyarrow==26.0.1
+pyspark==4.3.0
+py4j==0.10.9.9
+psycopg==3.2.13
+psycopg-binary==3.2.13
+typing_extensions==4.16.0

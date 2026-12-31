@@ -1,7 +1,7 @@
 name: chess-spark-demo
 
 x-runner: &runner
-  build:
+  build: &runner-build
     context: .
     dockerfile: demo/Dockerfile
   cpus: 2
@@ -12,6 +12,13 @@ x-db: &db
   PGDATABASE: chess_synthetic_demo
 
 services:
+  generate:
+    <<: *runner
+    profiles: [tools]
+    entrypoint: [python, demo/generate.py]
+    volumes:
+      - ./data/synthetic:/output
+
   init-volume:
     <<: *runner
     user: "0:0"
@@ -23,7 +30,7 @@ services:
       - loader:/loader
 
   postgres:
-    image: postgres:16
+    image: postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084
     environment:
       POSTGRES_USER: chess_demo_admin
       POSTGRES_DB: chess_synthetic_demo
@@ -55,10 +62,13 @@ services:
 
   tests:
     <<: *migration
+    build:
+      <<: *runner-build
+      target: tests
     profiles: [tests]
     command: [tests]
 
-  spark-demo:
+  spark-demo: &demo
     <<: *runner
     command: [run]
     environment:
@@ -74,7 +84,37 @@ services:
       postgres:
         condition: service_healthy
 
+  history:
+    <<: *runner
+    profiles: [history]
+    networks: [viewer]
+    entrypoint: [spark-class, org.apache.spark.deploy.history.HistoryServer]
+    environment:
+      SPARK_LOCAL_IP: 0.0.0.0
+      SPARK_HISTORY_OPTS: >-
+        -Dspark.history.fs.logDirectory=file:///data/spark-events
+        -Dspark.history.fs.update.interval=5s
+        -Dspark.history.fs.cleaner.enabled=false
+    ports:
+      - "127.0.0.1:18080:18080"
+    volumes:
+      - pipeline:/data:ro
+    depends_on:
+      init-volume:
+        condition: service_completed_successfully
+
+  benchmark:
+    <<: *demo
+    profiles: [tools]
+    command: ["--help"]
+    volumes:
+      - pipeline:/data
+      - reports:/reports
+      - loader:/loader:ro
+      - ./data/synthetic:/input:ro
+
 networks:
+  viewer: {}
   default:
     internal: true
 

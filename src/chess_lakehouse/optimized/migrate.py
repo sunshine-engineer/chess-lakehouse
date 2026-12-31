@@ -1,4 +1,5 @@
 """Versioned administrative DDL and narrowly privileged loader/reader roles."""
+
 from __future__ import annotations
 
 import hashlib
@@ -12,9 +13,14 @@ from .settings import ENGINES
 
 
 def admin_connect():
-    return psycopg.connect(host=os.environ.get("PGHOST", "postgres"), port=os.environ.get("PGPORT", "5432"),
-        dbname=os.environ.get("PGDATABASE", "chess"), user=os.environ.get("PGADMIN_USER", os.environ.get("PGUSER", "chess")),
-        password=os.environ.get("PGADMIN_PASSWORD", os.environ.get("PGPASSWORD")), connect_timeout=10)
+    return psycopg.connect(
+        host=os.environ.get("PGHOST", "postgres"),
+        port=os.environ.get("PGPORT", "5432"),
+        dbname=os.environ.get("PGDATABASE", "chess"),
+        user=os.environ.get("PGADMIN_USER", os.environ.get("PGUSER", "chess")),
+        password=os.environ.get("PGADMIN_PASSWORD", os.environ.get("PGPASSWORD")),
+        connect_timeout=10,
+    )
 
 
 WAREHOUSE_DDL = """
@@ -82,32 +88,56 @@ def migrate(conn=None, loader="chess_loader", reader="chess_reader"):
                 if not password:
                     raise ValueError(f"{password_name} is required for role bootstrap")
                 if not conn.execute("SELECT 1 FROM pg_roles WHERE rolname=%s", (role,)).fetchone():
-                    conn.execute(sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(sql.Identifier(role), sql.Literal(password)))
+                    conn.execute(
+                        sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(
+                            sql.Identifier(role), sql.Literal(password)
+                        )
+                    )
                 else:
                     # Only privileged migrations rotate credentials; runtime jobs never receive them.
-                    conn.execute(sql.SQL("ALTER ROLE {} PASSWORD {}").format(sql.Identifier(role), sql.Literal(password)))
+                    conn.execute(
+                        sql.SQL("ALTER ROLE {} PASSWORD {}").format(
+                            sql.Identifier(role), sql.Literal(password)
+                        )
+                    )
             script = Path(__file__).parents[1] / "migrations" / "001_history.sql"
             checksum = hashlib.sha256(script.read_bytes() + WAREHOUSE_DDL.encode()).hexdigest()
             conn.execute("CREATE SCHEMA IF NOT EXISTS control")
             exists = conn.execute("SELECT to_regclass('control.schema_migrations')").fetchone()[0]
-            applied = conn.execute("SELECT checksum FROM control.schema_migrations WHERE version=1").fetchone() if exists else None
+            applied = (
+                conn.execute(
+                    "SELECT checksum FROM control.schema_migrations WHERE version=1"
+                ).fetchone()
+                if exists
+                else None
+            )
             if applied and applied[0] != checksum:
-                raise ValueError("migration checksum changed; add a new migration rather than editing applied DDL")
+                raise ValueError(
+                    "migration checksum changed; add a new migration rather than editing applied DDL"
+                )
             if not applied:
                 conn.execute(script.read_text())
                 for engine in ENGINES:
                     schema = "warehouse_" + engine
                     conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
                     conn.execute(sql.SQL(WAREHOUSE_DDL).format(s=sql.Identifier(schema)))
-                conn.execute("INSERT INTO control.schema_migrations(version,checksum) VALUES(1,%s)", (checksum,))
+                conn.execute(
+                    "INSERT INTO control.schema_migrations(version,checksum) VALUES(1,%s)",
+                    (checksum,),
+                )
             compatibility = script.with_name("002_compatibility.sql")
             checksum2 = hashlib.sha256(compatibility.read_bytes()).hexdigest()
-            applied2 = conn.execute("SELECT checksum FROM control.schema_migrations WHERE version=2").fetchone()
+            applied2 = conn.execute(
+                "SELECT checksum FROM control.schema_migrations WHERE version=2"
+            ).fetchone()
             if applied2 and applied2[0] != checksum2:
                 raise ValueError("compatibility migration checksum changed")
             if not applied2:
                 conn.execute(compatibility.read_text())
-                conn.execute("INSERT INTO control.schema_migrations(version,checksum) VALUES(2,%s)", (checksum2,))
+                conn.execute(
+                    "INSERT INTO control.schema_migrations(version,checksum) VALUES(2,%s)",
+                    (checksum2,),
+                )
             conn.execute("""CREATE OR REPLACE FUNCTION control.ensure_partition(engine TEXT, month DATE)
                 RETURNS VOID LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
                 DECLARE target TEXT; partition_name TEXT;
@@ -123,7 +153,11 @@ def migrate(conn=None, loader="chess_loader", reader="chess_reader"):
                       target,partition_name,target,month,(month+INTERVAL '1 month')::date);
                 END $$""")
             conn.execute("REVOKE ALL ON FUNCTION control.ensure_partition(TEXT,DATE) FROM PUBLIC")
-            conn.execute(sql.SQL("GRANT EXECUTE ON FUNCTION control.ensure_partition(TEXT,DATE) TO {}").format(sql.Identifier(loader)))
+            conn.execute(
+                sql.SQL(
+                    "GRANT EXECUTE ON FUNCTION control.ensure_partition(TEXT,DATE) TO {}"
+                ).format(sql.Identifier(loader))
+            )
             conn.execute("""CREATE OR REPLACE FUNCTION control.analyze_partition(engine TEXT, month DATE)
                 RETURNS VOID LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
                 BEGIN
@@ -133,7 +167,11 @@ def migrate(conn=None, loader="chess_loader", reader="chess_reader"):
                   EXECUTE format('ANALYZE %I.%I', 'warehouse_' || engine, 'fact_game_' || to_char(month,'YYYY_MM'));
                 END $$""")
             conn.execute("REVOKE ALL ON FUNCTION control.analyze_partition(TEXT,DATE) FROM PUBLIC")
-            conn.execute(sql.SQL("GRANT EXECUTE ON FUNCTION control.analyze_partition(TEXT,DATE) TO {}").format(sql.Identifier(loader)))
+            conn.execute(
+                sql.SQL(
+                    "GRANT EXECUTE ON FUNCTION control.analyze_partition(TEXT,DATE) TO {}"
+                ).format(sql.Identifier(loader))
+            )
             conn.execute("""CREATE OR REPLACE FUNCTION control.drop_stage(run_identifier TEXT)
                 RETURNS VOID LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
                 BEGIN
@@ -144,20 +182,62 @@ def migrate(conn=None, loader="chess_loader", reader="chess_reader"):
                   EXECUTE format('DROP TABLE IF EXISTS staging.%I',run_identifier);
                 END $$""")
             conn.execute("REVOKE ALL ON FUNCTION control.drop_stage(TEXT) FROM PUBLIC")
-            conn.execute(sql.SQL("GRANT EXECUTE ON FUNCTION control.drop_stage(TEXT) TO {}").format(sql.Identifier(loader)))
-            conn.execute(sql.SQL("GRANT USAGE ON SCHEMA control,staging TO {}").format(sql.Identifier(loader)))
-            conn.execute(sql.SQL("GRANT CREATE ON SCHEMA staging TO {}").format(sql.Identifier(loader)))
-            conn.execute(sql.SQL("GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA staging TO {}").format(sql.Identifier(loader)))
-            conn.execute(sql.SQL("GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA control TO {}").format(sql.Identifier(loader)))
+            conn.execute(
+                sql.SQL("GRANT EXECUTE ON FUNCTION control.drop_stage(TEXT) TO {}").format(
+                    sql.Identifier(loader)
+                )
+            )
+            conn.execute(
+                sql.SQL("GRANT USAGE ON SCHEMA control,staging TO {}").format(
+                    sql.Identifier(loader)
+                )
+            )
+            conn.execute(
+                sql.SQL("GRANT CREATE ON SCHEMA staging TO {}").format(sql.Identifier(loader))
+            )
+            conn.execute(
+                sql.SQL(
+                    "GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA staging TO {}"
+                ).format(sql.Identifier(loader))
+            )
+            conn.execute(
+                sql.SQL(
+                    "GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA control TO {}"
+                ).format(sql.Identifier(loader))
+            )
             # Applied migrations are immutable metadata, not writable by the loader.
-            conn.execute(sql.SQL("REVOKE INSERT,UPDATE,DELETE ON control.schema_migrations FROM {}").format(sql.Identifier(loader)))
+            conn.execute(
+                sql.SQL("REVOKE INSERT,UPDATE,DELETE ON control.schema_migrations FROM {}").format(
+                    sql.Identifier(loader)
+                )
+            )
             for engine in ENGINES:
                 schema = sql.Identifier("warehouse_" + engine)
-                conn.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO {},{}").format(schema, sql.Identifier(loader), sql.Identifier(reader)))
-                conn.execute(sql.SQL("GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA {} TO {}").format(schema, sql.Identifier(loader)))
-                conn.execute(sql.SQL("GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA {} TO {}").format(schema, sql.Identifier(loader)))
-                conn.execute(sql.SQL("GRANT SELECT ON ALL TABLES IN SCHEMA {} TO {}").format(schema, sql.Identifier(reader)))
-                conn.execute(sql.SQL("ALTER DEFAULT PRIVILEGES IN SCHEMA {} GRANT SELECT ON TABLES TO {}").format(schema, sql.Identifier(reader)))
+                conn.execute(
+                    sql.SQL("GRANT USAGE ON SCHEMA {} TO {},{}").format(
+                        schema, sql.Identifier(loader), sql.Identifier(reader)
+                    )
+                )
+                conn.execute(
+                    sql.SQL(
+                        "GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA {} TO {}"
+                    ).format(schema, sql.Identifier(loader))
+                )
+                conn.execute(
+                    sql.SQL("GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA {} TO {}").format(
+                        schema, sql.Identifier(loader)
+                    )
+                )
+                conn.execute(
+                    sql.SQL("GRANT SELECT ON ALL TABLES IN SCHEMA {} TO {}").format(
+                        schema, sql.Identifier(reader)
+                    )
+                )
+                conn.execute(
+                    sql.SQL(
+                        "ALTER DEFAULT PRIVILEGES IN SCHEMA {} GRANT SELECT ON TABLES TO {}"
+                    ).format(schema, sql.Identifier(reader))
+                )
         conn.commit()
     finally:
         if own:

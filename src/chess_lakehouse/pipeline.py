@@ -1,19 +1,19 @@
-"""Download, stream-decompress, validate, chunk-load, and publish one month."""
+"""Standalone SQLite and Parquet reference pipeline for a single source month."""
+
 from __future__ import annotations
 
 import argparse
-import hashlib
 import io
 import json
 import logging
 import os
-from pathlib import Path
 import re
 import shutil
 import sqlite3
 import time
 import tomllib
 from datetime import datetime, timezone
+from pathlib import Path
 from urllib.request import urlopen
 from uuid import uuid4
 
@@ -22,6 +22,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import zstandard as zstd
 
+from .checksums import sha256_file
 from .models import RecordVisitor, transform
 
 LOG = logging.getLogger(__name__)
@@ -41,14 +42,6 @@ def validate_config(config: dict, month: str, chunk_size: int) -> None:
         raise ValueError("chunk size must be between 1 and 100000")
     if not re.fullmatch(r"[a-f0-9]{64}", config["archive_sha256"]):
         raise ValueError("a trusted archive SHA256 is required")
-
-
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def download(url: str, target: Path, expected_sha256: str, max_bytes: int) -> Path:
@@ -81,7 +74,7 @@ def download(url: str, target: Path, expected_sha256: str, max_bytes: int) -> Pa
             partial.unlink(missing_ok=True)
             if attempt == 2:
                 raise
-            time.sleep(2 ** attempt)
+            time.sleep(2**attempt)
     raise RuntimeError("unreachable")
 
 
@@ -90,13 +83,17 @@ def insert(conn: sqlite3.Connection, table: str, row: dict) -> None:
     values = ",".join("?" for _ in row)
     suffix = " ON CONFLICT DO NOTHING"
     if table == "dim_player":
-        suffix = (" ON CONFLICT(player_key) DO UPDATE SET latest_title=excluded.latest_title, "
-                  "last_observed_date=excluded.last_observed_date "
-                  "WHERE excluded.last_observed_date >= dim_player.last_observed_date")
+        suffix = (
+            " ON CONFLICT(player_key) DO UPDATE SET latest_title=excluded.latest_title, "
+            "last_observed_date=excluded.last_observed_date "
+            "WHERE excluded.last_observed_date >= dim_player.last_observed_date"
+        )
     conn.execute(f"INSERT INTO {table} ({columns}) VALUES ({values}){suffix}", tuple(row.values()))
 
 
-def load_chunk(conn: sqlite3.Connection, chunk: list, month: str, stamp: str) -> tuple[int, int, int]:
+def load_chunk(
+    conn: sqlite3.Connection, chunk: list, month: str, stamp: str
+) -> tuple[int, int, int]:
     accepted = rejected = duplicates = 0
     with conn:
         for number, game in chunk:
@@ -105,9 +102,18 @@ def load_chunk(conn: sqlite3.Connection, chunk: list, month: str, stamp: str) ->
             except (ValueError, OverflowError) as error:
                 site = game.headers.get("Site", "")
                 match = re.fullmatch(r"https?://lichess\.org/([A-Za-z0-9]{8})", site)
-                insert(conn, "rejected_game", dict(record_number=number, source_month=month,
-                       game_id=match[1] if match else None, failure_stage="parse_or_validate",
-                       reason=str(error), ingested_at=stamp))
+                insert(
+                    conn,
+                    "rejected_game",
+                    dict(
+                        record_number=number,
+                        source_month=month,
+                        game_id=match[1] if match else None,
+                        failure_stage="parse_or_validate",
+                        reason=str(error),
+                        ingested_at=stamp,
+                    ),
+                )
                 rejected += 1
                 continue
             game_id = records["fact_game"][0]["game_id"]
@@ -135,7 +141,9 @@ def export_tables(conn: sqlite3.Connection, run_dir: Path, month: str, chunk_siz
         file_schema = pa.schema([f for f in schema if f.name != "source_month"])
         cursor = conn.execute(f"SELECT * FROM {table}")
         count = 0
-        with pq.ParquetWriter(directory / "part-00000.parquet", file_schema, compression="zstd") as writer:
+        with pq.ParquetWriter(
+            directory / "part-00000.parquet", file_schema, compression="zstd"
+        ) as writer:
             while rows := cursor.fetchmany(chunk_size):
                 records = [dict(zip(schema.names, row)) for row in rows]
                 writer.write_table(pa.Table.from_pylist(records, schema=file_schema))
@@ -144,8 +152,14 @@ def export_tables(conn: sqlite3.Connection, run_dir: Path, month: str, chunk_siz
     return counts
 
 
-def process_archive(archive: Path, output: Path, month: str, chunk_size: int,
-                    source_url: str | None = None, expected_games: int | None = None) -> dict:
+def process_archive(
+    archive: Path,
+    output: Path,
+    month: str,
+    chunk_size: int,
+    source_url: str | None = None,
+    expected_games: int | None = None,
+) -> dict:
     """Build an isolated snapshot; publish its pointer only after all checks pass."""
     output.mkdir(parents=True, exist_ok=True)
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid4().hex[:8]
@@ -180,15 +194,29 @@ def process_archive(archive: Path, output: Path, month: str, chunk_size: int,
             raise ValueError("foreign key validation failed")
         if conn.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
             raise ValueError("SQLite integrity check failed")
-        if stats["input_games"] != sum(stats[k] for k in ("accepted_games", "rejected_games", "duplicate_games")):
+        if stats["input_games"] != sum(
+            stats[k] for k in ("accepted_games", "rejected_games", "duplicate_games")
+        ):
             raise ValueError("input reconciliation failed")
         counts = export_tables(conn, run_dir, month, chunk_size)
-        if counts["fact_game"] != stats["accepted_games"] or counts["rejected_game"] != stats["rejected_games"]:
+        if (
+            counts["fact_game"] != stats["accepted_games"]
+            or counts["rejected_game"] != stats["rejected_games"]
+        ):
             raise ValueError("export reconciliation failed")
-        report = dict(status="complete", schema_version=1, run_id=run_id, source_month=month,
-                      source_url=source_url, archive_sha256=sha256_file(archive),
-                      chunk_size=chunk_size, elapsed_seconds=round(time.monotonic() - started, 2),
-                      all_months_enabled=False, tables=counts, **stats)
+        report = dict(
+            status="complete",
+            schema_version=1,
+            run_id=run_id,
+            source_month=month,
+            source_url=source_url,
+            archive_sha256=sha256_file(archive),
+            chunk_size=chunk_size,
+            elapsed_seconds=round(time.monotonic() - started, 2),
+            all_months_enabled=False,
+            tables=counts,
+            **stats,
+        )
         (run_dir / "report.json").write_text(json.dumps(report, indent=2) + "\n")
         conn.close()
         pointer = output / f".CURRENT-{run_id}.json"
@@ -203,12 +231,19 @@ def process_archive(archive: Path, output: Path, month: str, chunk_size: int,
 
 def _flush(conn, chunk, month, stamp, stats):
     accepted, rejected, duplicates = load_chunk(conn, chunk, month, stamp)
-    for name, count in zip(("accepted_games", "rejected_games", "duplicate_games"),
-                           (accepted, rejected, duplicates)):
+    for name, count in zip(
+        ("accepted_games", "rejected_games", "duplicate_games"), (accepted, rejected, duplicates)
+    ):
         stats[name] += count
     stats["chunks"] += 1
-    LOG.info("chunk=%s input=%s accepted=%s rejected=%s duplicates=%s", stats["chunks"],
-             stats["input_games"], stats["accepted_games"], stats["rejected_games"], stats["duplicate_games"])
+    LOG.info(
+        "chunk=%s input=%s accepted=%s rejected=%s duplicates=%s",
+        stats["chunks"],
+        stats["input_games"],
+        stats["accepted_games"],
+        stats["rejected_games"],
+        stats["duplicate_games"],
+    )
 
 
 def main(argv=None):
@@ -235,11 +270,17 @@ def main(argv=None):
         try:
             filename = f"lichess_db_standard_rated_{month}.pgn.zst"
             url = f"{BASE_URL}/{filename}"
-            archive = args.archive or download(url, output / "bronze" / filename,
-                                               config["archive_sha256"], config["max_download_bytes"])
+            archive = args.archive or download(
+                url,
+                output / "bronze" / filename,
+                config["archive_sha256"],
+                config["max_download_bytes"],
+            )
             if sha256_file(archive) != config["archive_sha256"]:
                 raise ValueError("archive checksum mismatch")
-            report = process_archive(archive, output, month, chunk_size, url, config.get("expected_games"))
+            report = process_archive(
+                archive, output, month, chunk_size, url, config.get("expected_games")
+            )
             print(json.dumps(report, indent=2))
         finally:
             lock.unlink(missing_ok=True)

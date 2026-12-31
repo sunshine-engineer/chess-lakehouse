@@ -1,16 +1,16 @@
 """Logged shard checkpoints and atomic, partition-scoped historical publication."""
+
 from __future__ import annotations
 
-from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
-from datetime import date
 import hashlib
 import json
-import os
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from datetime import date
 
 import psycopg
-from psycopg import sql
 import pyarrow as pa
 import pyarrow.parquet as pq
+from psycopg import sql
 
 from .records import COLUMNS, SCHEMA
 from .settings import ENGINES
@@ -20,8 +20,13 @@ from .storage import verify_file
 def connect(settings=None):
     conn = psycopg.connect("", connect_timeout=10, application_name="chess-historical")
     if settings:
-        conn.execute("SELECT set_config('statement_timeout',%s,false),set_config('lock_timeout',%s,false)",
-                     (str(settings.statement_timeout_seconds * 1000), str(settings.lock_timeout_seconds * 1000)))
+        conn.execute(
+            "SELECT set_config('statement_timeout',%s,false),set_config('lock_timeout',%s,false)",
+            (
+                str(settings.statement_timeout_seconds * 1000),
+                str(settings.lock_timeout_seconds * 1000),
+            ),
+        )
         conn.commit()
     return conn
 
@@ -33,22 +38,48 @@ def schema_for(engine):
 
 
 def stage_for(run_id):
-    if not run_id.startswith(("python_", "python_mp_", "spark_")) or not run_id.replace("_", "").isalnum():
+    if (
+        not run_id.startswith(("python_", "python_mp_", "spark_"))
+        or not run_id.replace("_", "").isalnum()
+    ):
         raise ValueError("invalid run identifier")
     return sql.Identifier("staging", run_id)
 
 
 def create_run(conn, run_id, engine, settings, provenance, group):
-    types = {pa.int64(): "BIGINT", pa.string(): "TEXT", pa.binary(): "BYTEA", pa.bool_(): "BOOLEAN",
-             pa.date32(): "DATE", pa.float64(): "DOUBLE PRECISION"}
-    definitions = sql.SQL(",").join(sql.SQL("{} {}").format(sql.Identifier(f.name), sql.SQL(types[f.type])) for f in SCHEMA)
-    conn.execute(sql.SQL("CREATE TABLE {} ({}, PRIMARY KEY(record_number))").format(stage_for(run_id), definitions))
-    conn.execute("""INSERT INTO control.pipeline_runs
+    types = {
+        pa.int64(): "BIGINT",
+        pa.string(): "TEXT",
+        pa.binary(): "BYTEA",
+        pa.bool_(): "BOOLEAN",
+        pa.date32(): "DATE",
+        pa.float64(): "DOUBLE PRECISION",
+    }
+    definitions = sql.SQL(",").join(
+        sql.SQL("{} {}").format(sql.Identifier(f.name), sql.SQL(types[f.type])) for f in SCHEMA
+    )
+    conn.execute(
+        sql.SQL("CREATE TABLE {} ({}, PRIMARY KEY(record_number))").format(
+            stage_for(run_id), definitions
+        )
+    )
+    conn.execute(
+        """INSERT INTO control.pipeline_runs
         (run_id,engine,source_month,source_sha256,benchmark_group,config_hash,code_hash,image_id,settings,runtime,status)
         VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'running')""",
-        (run_id, engine, settings.source.month + "-01", settings.source.sha256, group,
-         settings.fingerprint(), provenance["code_hash"], provenance["image_id"],
-         json.dumps(settings.snapshot()), json.dumps(provenance)))
+        (
+            run_id,
+            engine,
+            settings.source.month + "-01",
+            settings.source.sha256,
+            group,
+            settings.fingerprint(),
+            provenance["code_hash"],
+            provenance["image_id"],
+            json.dumps(settings.snapshot()),
+            json.dumps(provenance),
+        ),
+    )
 
 
 def shard_checksum(shard):
@@ -61,24 +92,43 @@ def load_shard(run_id, shard, settings):
     checksum = shard_checksum(shard)
     expected = sum(entry["rows"] for entry in shard["files"])
     with connect(settings) as conn:
-        prior = conn.execute("SELECT checksum,row_count FROM control.run_shards WHERE run_id=%s AND shard_id=%s",
-                             (run_id, shard["shard_id"])).fetchone()
+        prior = conn.execute(
+            "SELECT checksum,row_count FROM control.run_shards WHERE run_id=%s AND shard_id=%s",
+            (run_id, shard["shard_id"]),
+        ).fetchone()
         if prior:
             if prior != (checksum, expected):
                 raise ValueError("loaded shard differs from durable checkpoint")
             return dict(shard_id=shard["shard_id"], reused=True, rows=expected)
-        conn.execute(sql.SQL("CREATE TEMP TABLE incoming (LIKE {} INCLUDING DEFAULTS) ON COMMIT DROP").format(stage_for(run_id)))
+        conn.execute(
+            sql.SQL(
+                "CREATE TEMP TABLE incoming (LIKE {} INCLUDING DEFAULTS) ON COMMIT DROP"
+            ).format(stage_for(run_id))
+        )
         for entry in shard["files"]:
-            for batch in pq.ParquetFile(entry["path"]).iter_batches(batch_size=settings.copy_batch_rows):
-                with conn.cursor().copy(sql.SQL("COPY incoming ({}) FROM STDIN").format(
-                        sql.SQL(",").join(map(sql.Identifier, COLUMNS)))) as copy:
+            for batch in pq.ParquetFile(entry["path"]).iter_batches(
+                batch_size=settings.copy_batch_rows
+            ):
+                with conn.cursor().copy(
+                    sql.SQL("COPY incoming ({}) FROM STDIN").format(
+                        sql.SQL(",").join(map(sql.Identifier, COLUMNS))
+                    )
+                ) as copy:
                     for row in batch.to_pylist():
                         copy.write_row(tuple(row[name] for name in COLUMNS))
-        conn.execute(sql.SQL("INSERT INTO {} SELECT * FROM incoming ON CONFLICT(record_number) DO NOTHING").format(stage_for(run_id)))
-        conn.execute("""INSERT INTO control.run_shards(run_id,shard_id,checksum,row_count)
+        conn.execute(
+            sql.SQL(
+                "INSERT INTO {} SELECT * FROM incoming ON CONFLICT(record_number) DO NOTHING"
+            ).format(stage_for(run_id))
+        )
+        conn.execute(
+            """INSERT INTO control.run_shards(run_id,shard_id,checksum,row_count)
                         VALUES(%s,%s,%s,%s) ON CONFLICT(run_id,shard_id) DO NOTHING""",
-                     (run_id, shard["shard_id"], checksum, expected))
-        conn.execute("UPDATE control.pipeline_runs SET heartbeat_at=now() WHERE run_id=%s", (run_id,))
+            (run_id, shard["shard_id"], checksum, expected),
+        )
+        conn.execute(
+            "UPDATE control.pipeline_runs SET heartbeat_at=now() WHERE run_id=%s", (run_id,)
+        )
         return dict(shard_id=shard["shard_id"], reused=False, rows=expected)
 
 
@@ -102,36 +152,81 @@ def load_shards(run_id, manifest, settings, on_shard=None):
                     on_shard(result)
 
 
+def select_valid_games(conn, run_id):
+    """Keep the earliest valid observation only when all its modeled values agree."""
+    stage = stage_for(run_id)
+    conn.execute(
+        sql.SQL("""CREATE TEMP TABLE accepted ON COMMIT DROP AS
+        SELECT DISTINCT ON(game_id) * FROM {} WHERE reason IS NULL ORDER BY game_id,record_number""").format(
+            stage
+        )
+    )
+    fields = [name for name in COLUMNS if name not in ("game_id", "record_number", "reason")]
+
+    def values(alias):
+        return sql.SQL(", ").join(sql.Identifier(alias, field) for field in fields)
+
+    # A valid batch has no conflict. ORDER BY ... LIMIT 1 can favor a nested
+    # loop expecting an early match and rescan the entire accepted table.
+    (conflict_id,) = conn.execute(
+        sql.SQL("""
+        SELECT MIN(a.game_id) FROM accepted a JOIN {} s USING (game_id)
+        WHERE s.reason IS NULL AND s.record_number <> a.record_number
+          AND ROW({}) IS DISTINCT FROM ROW({})
+    """).format(stage, values("s"), values("a"))
+    ).fetchone()
+    if conflict_id is not None:
+        raise ValueError(f"conflicting valid records for game ID {conflict_id}")
+
+
 def publish(conn, run_id, engine, settings):
     """Called inside one transaction, including quality gates and ledger completion."""
     schema = schema_for(engine)
     month = date.fromisoformat(settings.source.month + "-01")
-    conn.execute(sql.SQL("SET LOCAL search_path TO {},pg_temp,control").format(sql.Identifier(schema)))
-    count, rejects, unknowns = conn.execute(sql.SQL("""SELECT count(*),
+    conn.execute(
+        sql.SQL("SET LOCAL search_path TO {},pg_temp,control").format(sql.Identifier(schema))
+    )
+    count, rejects, unknowns = conn.execute(
+        sql.SQL("""SELECT count(*),
         count(*) FILTER(WHERE reason IS NOT NULL),
-        count(*) FILTER(WHERE reason IS NULL AND (white_unknown OR black_unknown)) FROM {}""").format(stage_for(run_id))).fetchone()
+        count(*) FILTER(WHERE reason IS NULL AND (white_unknown OR black_unknown)) FROM {}""").format(
+            stage_for(run_id)
+        )
+    ).fetchone()
     if count != settings.source.expected_games:
         raise ValueError(f"expected {settings.source.expected_games} staged records, got {count}")
     if rejects / count > settings.max_reject_ratio:
-        raise ValueError(f"rejection ratio {rejects/count:.6f} exceeds gate {settings.max_reject_ratio}")
+        raise ValueError(
+            f"rejection ratio {rejects / count:.6f} exceeds gate {settings.max_reject_ratio}"
+        )
     if unknowns / count > settings.max_unknown_player_ratio:
-        raise ValueError(f"unknown-player ratio {unknowns/count:.6f} exceeds gate {settings.max_unknown_player_ratio}")
+        raise ValueError(
+            f"unknown-player ratio {unknowns / count:.6f} exceeds gate {settings.max_unknown_player_ratio}"
+        )
+    select_valid_games(conn, run_id)
+    # An earlier publication owns each ID until its source month releases it.
+    collisions = conn.execute(
+        """DELETE FROM accepted a USING game_identity g
+        WHERE a.game_id=g.game_id AND g.source_month<>%s""",
+        (month,),
+    ).rowcount
+    accepted, missing, accepted_unknowns = conn.execute("""SELECT count(*),
+        count(*) FILTER (WHERE white_rating IS NULL OR black_rating IS NULL),
+        count(*) FILTER (WHERE white_unknown OR black_unknown) FROM accepted""").fetchone()
+    if not accepted:
+        raise ValueError("no accepted games after validation and deduplication")
+    duplicates = count - accepted - rejects
     conn.execute("SELECT control.ensure_partition(%s,%s)", (engine, month))
-    conn.execute(sql.SQL("""CREATE TEMP TABLE accepted ON COMMIT DROP AS
-        SELECT DISTINCT ON(game_id) * FROM {} WHERE reason IS NULL ORDER BY game_id,record_number""").format(stage_for(run_id)))
     conn.execute("CREATE TEMP TABLE affected_players(player_sk BIGINT PRIMARY KEY) ON COMMIT DROP")
-    conn.execute("""INSERT INTO affected_players
+    conn.execute(
+        """INSERT INTO affected_players
         SELECT white_player_sk FROM fact_game WHERE source_month=%s
-        UNION SELECT black_player_sk FROM fact_game WHERE source_month=%s""", (month, month))
+        UNION SELECT black_player_sk FROM fact_game WHERE source_month=%s""",
+        (month, month),
+    )
     conn.execute("DELETE FROM fact_game WHERE source_month=%s", (month,))
     conn.execute("DELETE FROM game_identity WHERE source_month=%s", (month,))
-    conn.execute("""INSERT INTO game_identity SELECT game_id,%s FROM accepted
-                    ON CONFLICT(game_id) DO NOTHING""", (month,))
-    conn.execute("""DELETE FROM accepted a USING game_identity g
-                    WHERE a.game_id=g.game_id AND g.source_month<>%s""", (month,))
-    accepted = conn.execute("SELECT count(*) FROM accepted").fetchone()[0]
-    if count == rejects:
-        raise ValueError("no valid games")
+    conn.execute("INSERT INTO game_identity SELECT game_id,%s FROM accepted", (month,))
     conn.execute("""INSERT INTO dim_date SELECT DISTINCT game_date,extract(year FROM game_date)::int,
         extract(month FROM game_date)::int,extract(quarter FROM game_date)::int,
         extract(isodow FROM game_date)::int-1 FROM accepted ON CONFLICT DO NOTHING""")
@@ -146,7 +241,8 @@ def publish(conn, run_id, engine, settings):
     conn.execute("""INSERT INTO dim_time_control(control_code,initial_seconds,increment_seconds,speed)
         SELECT DISTINCT ON(time_control_code) time_control_code,initial_seconds,increment_seconds,speed
         FROM accepted ORDER BY time_control_code,record_number ON CONFLICT(control_code) DO NOTHING""")
-    conn.execute("""INSERT INTO fact_game(source_month,game_id,date_key,white_player_sk,black_player_sk,
+    conn.execute(
+        """INSERT INTO fact_game(source_month,game_id,date_key,white_player_sk,black_player_sk,
         opening_sk,time_control_sk,white_title_as_played,black_title_as_played,white_rating,black_rating,
         average_rating,rating_difference,white_rating_band,black_rating_band,result,winner_color,
         ply_count,move_count,termination,speed,source_record_number,run_id)
@@ -155,9 +251,14 @@ def publish(conn, run_id, engine, settings):
         a.white_rating_band,a.black_rating_band,a.result,a.winner_color,a.ply_count,a.move_count,
         a.termination,a.speed,a.record_number,%s FROM accepted a
         JOIN dim_player w ON w.player_hash=a.white_player_hash JOIN dim_player b ON b.player_hash=a.black_player_hash
-        JOIN dim_opening o ON o.opening_hash=a.opening_hash JOIN dim_time_control t ON t.control_code=a.time_control_code""", (month, run_id))
-    conn.execute("""INSERT INTO affected_players SELECT white_player_sk FROM fact_game WHERE source_month=%s
-        UNION SELECT black_player_sk FROM fact_game WHERE source_month=%s ON CONFLICT DO NOTHING""", (month, month))
+        JOIN dim_opening o ON o.opening_hash=a.opening_hash JOIN dim_time_control t ON t.control_code=a.time_control_code""",
+        (month, run_id),
+    )
+    conn.execute(
+        """INSERT INTO affected_players SELECT white_player_sk FROM fact_game WHERE source_month=%s
+        UNION SELECT black_player_sk FROM fact_game WHERE source_month=%s ON CONFLICT DO NOTHING""",
+        (month, month),
+    )
     # Re-evaluate only affected players, using indexed role/date lookups across retained months.
     conn.execute("""UPDATE dim_player p SET latest_title=CASE WHEN p.is_unknown THEN NULL ELSE q.title END,
         last_observed_date=q.date_key FROM (
@@ -172,20 +273,53 @@ def publish(conn, run_id, engine, settings):
           ) v ON true
         ) q WHERE p.player_sk=q.player_sk""")
     conn.execute("DELETE FROM rejected_game WHERE source_month=%s", (month,))
-    conn.execute(sql.SQL("""INSERT INTO rejected_game(source_month,record_number,game_id,reason,run_id)
-        SELECT %s,record_number,game_id,reason,%s FROM {} WHERE reason IS NOT NULL""").format(stage_for(run_id)), (month, run_id))
-    conn.execute("""INSERT INTO control.month_publications(engine,source_month,run_id,source_sha256,accepted_games)
+    conn.execute(
+        sql.SQL("""INSERT INTO rejected_game(source_month,record_number,game_id,reason,run_id)
+        SELECT %s,record_number,game_id,reason,%s FROM {} WHERE reason IS NOT NULL""").format(
+            stage_for(run_id)
+        ),
+        (month, run_id),
+    )
+    conn.execute(
+        """INSERT INTO control.month_publications(engine,source_month,run_id,source_sha256,accepted_games)
         VALUES(%s,%s,%s,%s,%s) ON CONFLICT(engine,source_month) DO UPDATE SET
         run_id=excluded.run_id,source_sha256=excluded.source_sha256,accepted_games=excluded.accepted_games,published_at=now()""",
-        (engine, month, run_id, settings.source.sha256, accepted))
+        (engine, month, run_id, settings.source.sha256, accepted),
+    )
     # Update stats on the loaded partition, not every year of historical facts.
     conn.execute("SELECT control.analyze_partition(%s,%s)", (engine, month))
-    model_bytes = conn.execute("""SELECT sum(pg_total_relation_size(c.oid)) FROM pg_class c
+    model_bytes = conn.execute(
+        """SELECT sum(pg_total_relation_size(c.oid)) FROM pg_class c
         JOIN pg_namespace n ON n.oid=c.relnamespace
-        WHERE n.nspname=%s AND c.relkind='r'""", (schema,)).fetchone()[0]
+        WHERE n.nspname=%s AND c.relkind='r'""",
+        (schema,),
+    ).fetchone()[0]
     conn.execute("SELECT control.drop_stage(%s)", (run_id,))
     conn.execute("SELECT control.refresh_compatibility(%s)", (engine,))
-    return dict(input_games=count, accepted_games=accepted, rejected_games=rejects,
-                duplicate_games=count-accepted-rejects, unknown_player_games=unknowns,
-                total_history_games=int(conn.execute("SELECT sum(accepted_games) FROM control.month_publications WHERE engine=%s", (engine,)).fetchone()[0]),
-                model_bytes=int(model_bytes or 0))
+    reasons = dict(
+        conn.execute(
+            """SELECT reason, count(*) FROM rejected_game
+        WHERE source_month=%s GROUP BY reason ORDER BY reason""",
+            (month,),
+        ).fetchall()
+    )
+    return dict(
+        input_games=count,
+        accepted_games=accepted,
+        rejected_games=rejects,
+        duplicate_games=duplicates,
+        duplicate_pct=round(100 * duplicates / count, 2),
+        within_month_duplicates=duplicates - collisions,
+        cross_month_collisions=collisions,
+        unknown_player_games=unknowns,
+        accepted_unknown_player_games=accepted_unknowns,
+        missing_rating_games=missing,
+        rejects_by_reason=reasons,
+        total_history_games=int(
+            conn.execute(
+                "SELECT sum(accepted_games) FROM control.month_publications WHERE engine=%s",
+                (engine,),
+            ).fetchone()[0]
+        ),
+        model_bytes=int(model_bytes or 0),
+    )

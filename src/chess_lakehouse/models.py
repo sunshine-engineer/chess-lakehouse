@@ -1,4 +1,5 @@
 """PGN validation and deterministic dimension/fact records."""
+
 from __future__ import annotations
 
 import hashlib
@@ -33,37 +34,62 @@ def band(value: int | None) -> str | None:
 
 def time_control(value: str) -> dict:
     if value in ("-", "?", ""):
-        return dict(time_control_key="unknown", initial_seconds=None,
-                    increment_seconds=None, speed="unknown")
+        return dict(
+            time_control_key="unknown",
+            initial_seconds=None,
+            increment_seconds=None,
+            speed="unknown",
+        )
     if not re.fullmatch(r"\d+\+\d+", value):
         raise ValueError("invalid time control")
     initial, increment = map(int, value.split("+"))
     duration = initial + 40 * increment
-    speed = ("ultrabullet" if duration < 30 else "bullet" if duration < 180
-             else "blitz" if duration < 480 else "rapid" if duration < 1500 else "classical")
-    return dict(time_control_key=f"{initial}+{increment}", initial_seconds=initial,
-                increment_seconds=increment, speed=speed)
+    speed = (
+        "ultrabullet"
+        if duration < 30
+        else "bullet"
+        if duration < 180
+        else "blitz"
+        if duration < 480
+        else "rapid"
+        if duration < 1500
+        else "classical"
+    )
+    return dict(
+        time_control_key=f"{initial}+{increment}",
+        initial_seconds=initial,
+        increment_seconds=increment,
+        speed=speed,
+    )
 
 
 @dataclass
 class ParsedGame:
-    """Only headers, mainline ply count and parser errors are retained per game."""
+    """Mainline identity without retaining a move tree."""
+
     headers: dict[str, str]
     ply_count: int
     errors: list[str]
+    mainline_hash: bytes
 
 
 class RecordVisitor(chess.pgn.BaseVisitor):
     """Validate moves with python-chess without allocating a full game tree."""
+
     def begin_game(self):
         self.headers = {}
         self.plies = 0
         self.errors = []
+        self.mainline = hashlib.sha256()
 
     def visit_header(self, tagname, tagvalue):
         self.headers[tagname] = tagvalue
 
+    def end_headers(self):
+        self.mainline.update(self.headers.get("FEN", "").encode())
+
     def visit_move(self, board, move):
+        self.mainline.update(b" " + move.uci().encode("ascii"))
         self.plies += 1
 
     def begin_variation(self):
@@ -75,7 +101,7 @@ class RecordVisitor(chess.pgn.BaseVisitor):
             self.errors.append(type(error).__name__)
 
     def result(self):
-        return ParsedGame(self.headers, self.plies, self.errors)
+        return ParsedGame(self.headers, self.plies, self.errors, self.mainline.digest())
 
 
 def transform(game: ParsedGame, source_month: str, ingested_at: str) -> dict:
@@ -98,8 +124,13 @@ def transform(game: ParsedGame, source_month: str, ingested_at: str) -> dict:
         name = optional(h.get(color))
         if name is None:
             raise ValueError("missing player")
-        players.append(dict(player_key=key(name.casefold()), latest_title=optional(h.get(color + "Title")),
-                            last_observed_date=date.isoformat()))
+        players.append(
+            dict(
+                player_key=key(name.casefold()),
+                latest_title=optional(h.get(color + "Title")),
+                last_observed_date=date.isoformat(),
+            )
+        )
     white, black = rating(h.get("WhiteElo")), rating(h.get("BlackElo"))
     control = time_control(h.get("TimeControl", "-"))
     eco = optional(h.get("ECO"))
@@ -108,18 +139,45 @@ def transform(game: ParsedGame, source_month: str, ingested_at: str) -> dict:
     opening = optional(h.get("Opening"))
     family, _, variation = (opening or "").partition(": ")
     opening_key = key((eco or "") + "|" + (opening or ""))
-    fact = dict(game_id=match[1], date_key=date.isoformat(), white_player_key=players[0]["player_key"],
-                black_player_key=players[1]["player_key"], opening_key=opening_key,
-                time_control_key=control["time_control_key"], game_month=date.strftime("%Y-%m-01"),
-                source_month=source_month, white_rating=white, black_rating=black,
-                average_rating=(white + black) / 2 if white is not None and black is not None else None,
-                rating_difference=white - black if white is not None and black is not None else None,
-                white_rating_band=band(white), black_rating_band=band(black), result=result,
-                winner_color={"1-0": "white", "0-1": "black", "1/2-1/2": "draw"}[result],
-                ply_count=game.ply_count, move_count=(game.ply_count + 1) // 2,
-                termination=optional(h.get("Termination")), speed=control["speed"], ingested_at=ingested_at)
-    return dict(dim_date=[dict(date_key=date.isoformat(), year=date.year, month=date.month,
-                              quarter=(date.month - 1) // 3 + 1, weekday=date.weekday())],
-                dim_player=players,
-                dim_opening=[dict(opening_key=opening_key, eco=eco, family=family or None,
-                                  variation=variation or None)], dim_time_control=[control], fact_game=[fact])
+    fact = dict(
+        game_id=match[1],
+        date_key=date.isoformat(),
+        white_player_key=players[0]["player_key"],
+        black_player_key=players[1]["player_key"],
+        opening_key=opening_key,
+        time_control_key=control["time_control_key"],
+        game_month=date.strftime("%Y-%m-01"),
+        source_month=source_month,
+        white_rating=white,
+        black_rating=black,
+        average_rating=(white + black) / 2 if white is not None and black is not None else None,
+        rating_difference=white - black if white is not None and black is not None else None,
+        white_rating_band=band(white),
+        black_rating_band=band(black),
+        result=result,
+        winner_color={"1-0": "white", "0-1": "black", "1/2-1/2": "draw"}[result],
+        ply_count=game.ply_count,
+        move_count=(game.ply_count + 1) // 2,
+        termination=optional(h.get("Termination")),
+        speed=control["speed"],
+        ingested_at=ingested_at,
+    )
+    return dict(
+        dim_date=[
+            dict(
+                date_key=date.isoformat(),
+                year=date.year,
+                month=date.month,
+                quarter=(date.month - 1) // 3 + 1,
+                weekday=date.weekday(),
+            )
+        ],
+        dim_player=players,
+        dim_opening=[
+            dict(
+                opening_key=opening_key, eco=eco, family=family or None, variation=variation or None
+            )
+        ],
+        dim_time_control=[control],
+        fact_game=[fact],
+    )

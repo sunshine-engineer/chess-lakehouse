@@ -1,0 +1,560 @@
+image,source,package_or_filename,deb_version,notice_lookup
+runner+tests,deb,adduser,3.134,/usr/share/doc/adduser/copyright
+runner+tests,deb,apt,2.6.2,/usr/share/doc/apt/copyright
+runner+tests,deb,base-files,12.4+deb12u15,/usr/share/doc/base-files/copyright
+runner+tests,deb,base-passwd,3.6.1,/usr/share/doc/base-passwd/copyright
+runner+tests,deb,bash,5.2.15-2+b13,/usr/share/doc/bash/copyright
+runner+tests,deb,bsdutils,1:2.38.1-5+deb12u4,/usr/share/doc/bsdutils/copyright
+runner+tests,deb,ca-certificates,20250419~deb12u2,/usr/share/doc/ca-certificates/copyright
+runner+tests,deb,ca-certificates-java,20230710~deb12u1,/usr/share/doc/ca-certificates-java/copyright
+runner+tests,deb,coreutils,9.1-1,/usr/share/doc/coreutils/copyright
+runner+tests,deb,dash,0.5.12-2,/usr/share/doc/dash/copyright
+runner+tests,deb,debconf,1.5.82,/usr/share/doc/debconf/copyright
+runner+tests,deb,debian-archive-keyring,2023.3+deb12u2,/usr/share/doc/debian-archive-keyring/copyright
+runner+tests,deb,debianutils,5.7-0.5~deb12u1,/usr/share/doc/debianutils/copyright
+runner+tests,deb,diffutils,1:3.8-4,/usr/share/doc/diffutils/copyright
+runner+tests,deb,dpkg,1.21.23,/usr/share/doc/dpkg/copyright
+runner+tests,deb,e2fsprogs,1.47.0-2+b2,/usr/share/doc/e2fsprogs/copyright
+runner+tests,deb,findutils,4.9.0-4,/usr/share/doc/findutils/copyright
+runner+tests,deb,fontconfig-config,2.14.1-4,/usr/share/doc/fontconfig-config/copyright
+runner+tests,deb,fonts-dejavu-core,2.37-6,/usr/share/doc/fonts-dejavu-core/copyright
+runner+tests,deb,gcc-12-base:amd64,12.2.0-14+deb12u1,/usr/share/doc/gcc-12-base/copyright
+runner+tests,deb,gpgv,2.2.40-1.1+deb12u2,/usr/share/doc/gpgv/copyright
+runner+tests,deb,grep,3.8-5,/usr/share/doc/grep/copyright
+runner+tests,deb,gzip,1.12-1,/usr/share/doc/gzip/copyright
+runner+tests,deb,hostname,3.23+nmu1,/usr/share/doc/hostname/copyright
+runner+tests,deb,init-system-helpers,1.65.2+deb12u1,/usr/share/doc/init-system-helpers/copyright
+runner+tests,deb,java-common,0.74,/usr/share/doc/java-common/copyright
+runner+tests,deb,libacl1:amd64,2.3.1-3,/usr/share/doc/libacl1/copyright
+runner+tests,deb,libapt-pkg6.0:amd64,2.6.2,/usr/share/doc/libapt-pkg6.0/copyright
+runner+tests,deb,libasound2:amd64,1.2.8-1+b1,/usr/share/doc/libasound2/copyright
+runner+tests,deb,libasound2-data,1.2.8-1,/usr/share/doc/libasound2-data/copyright
+runner+tests,deb,libattr1:amd64,1:2.5.1-4,/usr/share/doc/libattr1/copyright
+runner+tests,deb,libaudit-common,1:3.0.9-1,/usr/share/doc/libaudit-common/copyright
+runner+tests,deb,libaudit1:amd64,1:3.0.9-1,/usr/share/doc/libaudit1/copyright
+runner+tests,deb,libavahi-client3:amd64,0.8-10+deb12u1,/usr/share/doc/libavahi-client3/copyright
+runner+tests,deb,libavahi-common-data:amd64,0.8-10+deb12u1,/usr/share/doc/libavahi-common-data/copyright
+runner+tests,deb,libavahi-common3:amd64,0.8-10+deb12u1,/usr/share/doc/libavahi-common3/copyright
+runner+tests,deb,libblkid1:amd64,2.38.1-5+deb12u4,/usr/share/doc/libblkid1/copyright
+runner+tests,deb,libbrotli1:amd64,1.0.9-2+deb12u1,/usr/share/doc/libbrotli1/copyright
+runner+tests,deb,libbz2-1.0:amd64,1.0.8-5+b1,/usr/share/doc/libbz2-1.0/copyright
+runner+tests,deb,libc-bin,2.36-9+deb12u15,/usr/share/doc/libc-bin/copyright
+runner+tests,deb,libc6:amd64,2.36-9+deb12u15,/usr/share/doc/libc6/copyright
+runner+tests,deb,libcap-ng0:amd64,0.8.3-1+b3,/usr/share/doc/libcap-ng0/copyright
+runner+tests,deb,libcap2:amd64,1:2.66-4+deb12u3+b1,/usr/share/doc/libcap2/copyright
+runner+tests,deb,libcom-err2:amd64,1.47.0-2+b2,/usr/share/doc/libcom-err2/copyright
+runner+tests,deb,libcrypt1:amd64,1:4.4.33-2,/usr/share/doc/libcrypt1/copyright
+runner+tests,deb,libcups2:amd64,2.4.2-3+deb12u11,/usr/share/doc/libcups2/copyright
+runner+tests,deb,libdb5.3:amd64,5.3.28+dfsg2-1,/usr/share/doc/libdb5.3/copyright
+runner+tests,deb,libdbus-1-3:amd64,1.14.10-1~deb12u2,/usr/share/doc/libdbus-1-3/copyright
+runner+tests,deb,libdebconfclient0:amd64,0.270,/usr/share/doc/libdebconfclient0/copyright
+runner+tests,deb,libexpat1:amd64,2.5.0-1+deb12u6,/usr/share/doc/libexpat1/copyright
+runner+tests,deb,libext2fs2:amd64,1.47.0-2+b2,/usr/share/doc/libext2fs2/copyright
+runner+tests,deb,libffi8:amd64,3.4.4-1,/usr/share/doc/libffi8/copyright
+runner+tests,deb,libfontconfig1:amd64,2.14.1-4,/usr/share/doc/libfontconfig1/copyright
+runner+tests,deb,libfreetype6:amd64,2.12.1+dfsg-5+deb12u4,/usr/share/doc/libfreetype6/copyright
+runner+tests,deb,libgcc-s1:amd64,12.2.0-14+deb12u1,/usr/share/doc/libgcc-s1/copyright
+runner+tests,deb,libgcrypt20:amd64,1.10.1-3+deb12u1,/usr/share/doc/libgcrypt20/copyright
+runner+tests,deb,libgdbm6:amd64,1.23-3,/usr/share/doc/libgdbm6/copyright
+runner+tests,deb,libglib2.0-0:amd64,2.74.6-2+deb12u9,/usr/share/doc/libglib2.0-0/copyright
+runner+tests,deb,libgmp10:amd64,2:6.2.1+dfsg1-1.1,/usr/share/doc/libgmp10/copyright
+runner+tests,deb,libgnutls30:amd64,3.7.9-2+deb12u7,/usr/share/doc/libgnutls30/copyright
+runner+tests,deb,libgpg-error0:amd64,1.46-1,/usr/share/doc/libgpg-error0/copyright
+runner+tests,deb,libgraphite2-3:amd64,1.3.14-1+deb12u1,/usr/share/doc/libgraphite2-3/copyright
+runner+tests,deb,libgssapi-krb5-2:amd64,1.20.1-2+deb12u5,/usr/share/doc/libgssapi-krb5-2/copyright
+runner+tests,deb,libharfbuzz0b:amd64,6.0.0+dfsg-3,/usr/share/doc/libharfbuzz0b/copyright
+runner+tests,deb,libhogweed6:amd64,3.8.1-2,/usr/share/doc/libhogweed6/copyright
+runner+tests,deb,libidn2-0:amd64,2.3.3-1+b1,/usr/share/doc/libidn2-0/copyright
+runner+tests,deb,libjpeg62-turbo:amd64,1:2.1.5-2,/usr/share/doc/libjpeg62-turbo/copyright
+runner+tests,deb,libk5crypto3:amd64,1.20.1-2+deb12u5,/usr/share/doc/libk5crypto3/copyright
+runner+tests,deb,libkeyutils1:amd64,1.6.3-2,/usr/share/doc/libkeyutils1/copyright
+runner+tests,deb,libkrb5-3:amd64,1.20.1-2+deb12u5,/usr/share/doc/libkrb5-3/copyright
+runner+tests,deb,libkrb5support0:amd64,1.20.1-2+deb12u5,/usr/share/doc/libkrb5support0/copyright
+runner+tests,deb,liblcms2-2:amd64,2.14-2+deb12u1,/usr/share/doc/liblcms2-2/copyright
+runner+tests,deb,liblz4-1:amd64,1.9.4-1,/usr/share/doc/liblz4-1/copyright
+runner+tests,deb,liblzma5:amd64,5.4.1-1+deb12u2,/usr/share/doc/liblzma5/copyright
+runner+tests,deb,libmd0:amd64,1.0.4-2,/usr/share/doc/libmd0/copyright
+runner+tests,deb,libmount1:amd64,2.38.1-5+deb12u4,/usr/share/doc/libmount1/copyright
+runner+tests,deb,libncursesw6:amd64,6.4-4,/usr/share/doc/libncursesw6/copyright
+runner+tests,deb,libnettle8:amd64,3.8.1-2,/usr/share/doc/libnettle8/copyright
+runner+tests,deb,libnsl2:amd64,1.3.0-2,/usr/share/doc/libnsl2/copyright
+runner+tests,deb,libnspr4:amd64,2:4.35-1,/usr/share/doc/libnspr4/copyright
+runner+tests,deb,libnss3:amd64,2:3.87.1-1+deb12u4,/usr/share/doc/libnss3/copyright
+runner+tests,deb,libp11-kit0:amd64,0.24.1-2,/usr/share/doc/libp11-kit0/copyright
+runner+tests,deb,libpam-modules:amd64,1.5.2-6+deb12u3,/usr/share/doc/libpam-modules/copyright
+runner+tests,deb,libpam-modules-bin,1.5.2-6+deb12u3,/usr/share/doc/libpam-modules-bin/copyright
+runner+tests,deb,libpam-runtime,1.5.2-6+deb12u3,/usr/share/doc/libpam-runtime/copyright
+runner+tests,deb,libpam0g:amd64,1.5.2-6+deb12u3,/usr/share/doc/libpam0g/copyright
+runner+tests,deb,libpcre2-8-0:amd64,10.42-1+deb12u2,/usr/share/doc/libpcre2-8-0/copyright
+runner+tests,deb,libpcsclite1:amd64,1.9.9-2,/usr/share/doc/libpcsclite1/copyright
+runner+tests,deb,libpng16-16:amd64,1.6.39-2+deb12u6,/usr/share/doc/libpng16-16/copyright
+runner+tests,deb,libreadline8:amd64,8.2-1.3,/usr/share/doc/libreadline8/copyright
+runner+tests,deb,libseccomp2:amd64,2.5.4-1+deb12u1,/usr/share/doc/libseccomp2/copyright
+runner+tests,deb,libselinux1:amd64,3.4-1+b6,/usr/share/doc/libselinux1/copyright
+runner+tests,deb,libsemanage-common,3.4-1,/usr/share/doc/libsemanage-common/copyright
+runner+tests,deb,libsemanage2:amd64,3.4-1+b5,/usr/share/doc/libsemanage2/copyright
+runner+tests,deb,libsepol2:amd64,3.4-2.1,/usr/share/doc/libsepol2/copyright
+runner+tests,deb,libsmartcols1:amd64,2.38.1-5+deb12u4,/usr/share/doc/libsmartcols1/copyright
+runner+tests,deb,libsqlite3-0:amd64,3.40.1-2+deb12u2,/usr/share/doc/libsqlite3-0/copyright
+runner+tests,deb,libss2:amd64,1.47.0-2+b2,/usr/share/doc/libss2/copyright
+runner+tests,deb,libssl3:amd64,3.0.22-1~deb12u2,/usr/share/doc/libssl3/copyright
+runner+tests,deb,libstdc++6:amd64,12.2.0-14+deb12u1,/usr/share/doc/libstdc++6/copyright
+runner+tests,deb,libsystemd0:amd64,252.39-1~deb12u2,/usr/share/doc/libsystemd0/copyright
+runner+tests,deb,libtasn1-6:amd64,4.19.0-2+deb12u1,/usr/share/doc/libtasn1-6/copyright
+runner+tests,deb,libtinfo6:amd64,6.4-4,/usr/share/doc/libtinfo6/copyright
+runner+tests,deb,libtirpc-common,1.3.3+ds-1,/usr/share/doc/libtirpc-common/copyright
+runner+tests,deb,libtirpc3:amd64,1.3.3+ds-1,/usr/share/doc/libtirpc3/copyright
+runner+tests,deb,libudev1:amd64,252.39-1~deb12u2,/usr/share/doc/libudev1/copyright
+runner+tests,deb,libunistring2:amd64,1.0-2,/usr/share/doc/libunistring2/copyright
+runner+tests,deb,libuuid1:amd64,2.38.1-5+deb12u4,/usr/share/doc/libuuid1/copyright
+runner+tests,deb,libxxhash0:amd64,0.8.1-1,/usr/share/doc/libxxhash0/copyright
+runner+tests,deb,libzstd1:amd64,1.5.4+dfsg2-5+deb12u1,/usr/share/doc/libzstd1/copyright
+runner+tests,deb,login,1:4.13.1+dfsg1-0+deb12u1,/usr/share/doc/login/copyright
+runner+tests,deb,logsave,1.47.0-2+b2,/usr/share/doc/logsave/copyright
+runner+tests,deb,mawk,1.3.4.20200120-3.1,/usr/share/doc/mawk/copyright
+runner+tests,deb,mount,2.38.1-5+deb12u4,/usr/share/doc/mount/copyright
+runner+tests,deb,ncurses-base,6.4-4,/usr/share/doc/ncurses-base/copyright
+runner+tests,deb,ncurses-bin,6.4-4,/usr/share/doc/ncurses-bin/copyright
+runner+tests,deb,netbase,6.4,/usr/share/doc/netbase/copyright
+runner+tests,deb,openjdk-17-jre-headless:amd64,17.0.21.1+2-1~deb12u1,/usr/share/doc/openjdk-17-jre-headless/copyright
+runner+tests,deb,openssl,3.0.22-1~deb12u2,/usr/share/doc/openssl/copyright
+runner+tests,deb,passwd,1:4.13.1+dfsg1-0+deb12u1,/usr/share/doc/passwd/copyright
+runner+tests,deb,perl-base,5.36.0-7+deb12u4,/usr/share/doc/perl-base/copyright
+runner+tests,deb,readline-common,8.2-1.3,/usr/share/doc/readline-common/copyright
+runner+tests,deb,sed,4.9-1+deb12u1,/usr/share/doc/sed/copyright
+runner+tests,deb,sysvinit-utils,3.06-4,/usr/share/doc/sysvinit-utils/copyright
+runner+tests,deb,tar,1.34+dfsg-1.2+deb12u1,/usr/share/doc/tar/copyright
+runner+tests,deb,tzdata,2026f-0+deb12u1,/usr/share/doc/tzdata/copyright
+runner+tests,deb,usr-is-merged,37~deb12u1,/usr/share/doc/usr-is-merged/copyright
+runner+tests,deb,util-linux,2.38.1-5+deb12u4,/usr/share/doc/util-linux/copyright
+runner+tests,deb,util-linux-extra,2.38.1-5+deb12u4,/usr/share/doc/util-linux-extra/copyright
+runner+tests,deb,zlib1g:amd64,1:1.2.13.dfsg-1+deb12u1,/usr/share/doc/zlib1g/copyright
+postgres,deb,adduser,3.152,/usr/share/doc/adduser/copyright
+postgres,deb,apt,3.0.4,/usr/share/doc/apt/copyright
+postgres,deb,base-files,13.8+deb13u8,/usr/share/doc/base-files/copyright
+postgres,deb,base-passwd,3.6.7,/usr/share/doc/base-passwd/copyright
+postgres,deb,bash,5.2.37-2+b10,/usr/share/doc/bash/copyright
+postgres,deb,bsdutils,1:2.41.5-0+deb13u1,/usr/share/doc/bsdutils/copyright
+postgres,deb,coreutils,9.7-3,/usr/share/doc/coreutils/copyright
+postgres,deb,dash,0.5.12-12,/usr/share/doc/dash/copyright
+postgres,deb,debconf,1.5.91,/usr/share/doc/debconf/copyright
+postgres,deb,debian-archive-keyring,2025.1,/usr/share/doc/debian-archive-keyring/copyright
+postgres,deb,debianutils,5.23.2,/usr/share/doc/debianutils/copyright
+postgres,deb,diffutils,1:3.10-4,/usr/share/doc/diffutils/copyright
+postgres,deb,dirmngr,2.4.7-21+deb13u1+b5,/usr/share/doc/dirmngr/copyright
+postgres,deb,dpkg,1.22.22,/usr/share/doc/dpkg/copyright
+postgres,deb,findutils,4.10.0-3,/usr/share/doc/findutils/copyright
+postgres,deb,gcc-14-base:amd64,14.2.0-19,/usr/share/doc/gcc-14-base/copyright
+postgres,deb,gnupg,2.4.7-21+deb13u1,/usr/share/doc/gnupg/copyright
+postgres,deb,gnupg-l10n,2.4.7-21+deb13u1,/usr/share/doc/gnupg-l10n/copyright
+postgres,deb,gpg,2.4.7-21+deb13u1+b5,/usr/share/doc/gpg/copyright
+postgres,deb,gpg-agent,2.4.7-21+deb13u1+b5,/usr/share/doc/gpg-agent/copyright
+postgres,deb,gpgconf,2.4.7-21+deb13u1+b5,/usr/share/doc/gpgconf/copyright
+postgres,deb,gpgsm,2.4.7-21+deb13u1+b5,/usr/share/doc/gpgsm/copyright
+postgres,deb,grep,3.11-4,/usr/share/doc/grep/copyright
+postgres,deb,gzip,1.13-1+deb13u1,/usr/share/doc/gzip/copyright
+postgres,deb,hostname,3.25,/usr/share/doc/hostname/copyright
+postgres,deb,init-system-helpers,1.69~deb13u1,/usr/share/doc/init-system-helpers/copyright
+postgres,deb,less,668-1,/usr/share/doc/less/copyright
+postgres,deb,libacl1:amd64,2.3.2-2+b1,/usr/share/doc/libacl1/copyright
+postgres,deb,libapparmor1:amd64,4.1.0-1,/usr/share/doc/libapparmor1/copyright
+postgres,deb,libapt-pkg7.0:amd64,3.0.4,/usr/share/doc/libapt-pkg7.0/copyright
+postgres,deb,libassuan9:amd64,3.0.2-2,/usr/share/doc/libassuan9/copyright
+postgres,deb,libattr1:amd64,1:2.5.2-3,/usr/share/doc/libattr1/copyright
+postgres,deb,libaudit-common,1:4.0.2-2+deb13u1,/usr/share/doc/libaudit-common/copyright
+postgres,deb,libaudit1:amd64,1:4.0.2-2+deb13u1,/usr/share/doc/libaudit1/copyright
+postgres,deb,libblkid1:amd64,2.41.5-0+deb13u1,/usr/share/doc/libblkid1/copyright
+postgres,deb,libbsd0:amd64,0.12.2-2,/usr/share/doc/libbsd0/copyright
+postgres,deb,libbz2-1.0:amd64,1.0.8-6,/usr/share/doc/libbz2-1.0/copyright
+postgres,deb,libc-bin,2.41-12+deb13u6,/usr/share/doc/libc-bin/copyright
+postgres,deb,libc-l10n,2.41-12+deb13u6,/usr/share/doc/libc-l10n/copyright
+postgres,deb,libc6:amd64,2.41-12+deb13u6,/usr/share/doc/libc6/copyright
+postgres,deb,libcap-ng0:amd64,0.8.5-4+b1,/usr/share/doc/libcap-ng0/copyright
+postgres,deb,libcap2:amd64,1:2.75-10+deb13u1+b3,/usr/share/doc/libcap2/copyright
+postgres,deb,libcom-err2:amd64,1.47.2-3+b12,/usr/share/doc/libcom-err2/copyright
+postgres,deb,libcrypt1:amd64,1:4.4.38-1,/usr/share/doc/libcrypt1/copyright
+postgres,deb,libdb5.3t64:amd64,5.3.28+dfsg2-9,/usr/share/doc/libdb5.3t64/copyright
+postgres,deb,libdebconfclient0:amd64,0.280,/usr/share/doc/libdebconfclient0/copyright
+postgres,deb,libedit2:amd64,3.1-20250104-1,/usr/share/doc/libedit2/copyright
+postgres,deb,libffi8:amd64,3.4.8-2,/usr/share/doc/libffi8/copyright
+postgres,deb,libgcc-s1:amd64,14.2.0-19,/usr/share/doc/libgcc-s1/copyright
+postgres,deb,libgcrypt20:amd64,1.11.0-7+deb13u1,/usr/share/doc/libgcrypt20/copyright
+postgres,deb,libgdbm-compat4t64:amd64,1.24-2,/usr/share/doc/libgdbm-compat4t64/copyright
+postgres,deb,libgdbm6t64:amd64,1.24-2,/usr/share/doc/libgdbm6t64/copyright
+postgres,deb,libgmp10:amd64,2:6.3.0+dfsg-3,/usr/share/doc/libgmp10/copyright
+postgres,deb,libgnutls30t64:amd64,3.8.9-3+deb13u4,/usr/share/doc/libgnutls30t64/copyright
+postgres,deb,libgpg-error0:amd64,1.51-4,/usr/share/doc/libgpg-error0/copyright
+postgres,deb,libgssapi-krb5-2:amd64,1.21.3-5+deb13u2,/usr/share/doc/libgssapi-krb5-2/copyright
+postgres,deb,libhogweed6t64:amd64,3.10.1-1,/usr/share/doc/libhogweed6t64/copyright
+postgres,deb,libicu76:amd64,76.1-4,/usr/share/doc/libicu76/copyright
+postgres,deb,libidn2-0:amd64,2.3.8-2,/usr/share/doc/libidn2-0/copyright
+postgres,deb,libjson-perl,4.10000-1,/usr/share/doc/libjson-perl/copyright
+postgres,deb,libk5crypto3:amd64,1.21.3-5+deb13u2,/usr/share/doc/libk5crypto3/copyright
+postgres,deb,libkeyutils1:amd64,1.6.3-6,/usr/share/doc/libkeyutils1/copyright
+postgres,deb,libkrb5-3:amd64,1.21.3-5+deb13u2,/usr/share/doc/libkrb5-3/copyright
+postgres,deb,libkrb5support0:amd64,1.21.3-5+deb13u2,/usr/share/doc/libkrb5support0/copyright
+postgres,deb,libksba8:amd64,1.6.7-2+b1,/usr/share/doc/libksba8/copyright
+postgres,deb,liblastlog2-2:amd64,2.41.5-0+deb13u1,/usr/share/doc/liblastlog2-2/copyright
+postgres,deb,libldap2:amd64,2.6.10+dfsg-1,/usr/share/doc/libldap2/copyright
+postgres,deb,libllvm19:amd64,1:19.1.7-3+b1,/usr/share/doc/libllvm19/copyright
+postgres,deb,liblz4-1:amd64,1.10.0-4,/usr/share/doc/liblz4-1/copyright
+postgres,deb,liblzma5:amd64,5.8.1-1+deb13u2,/usr/share/doc/liblzma5/copyright
+postgres,deb,libmd0:amd64,1.1.0-2+b1,/usr/share/doc/libmd0/copyright
+postgres,deb,libmount1:amd64,2.41.5-0+deb13u1,/usr/share/doc/libmount1/copyright
+postgres,deb,libncursesw6:amd64,6.5+20250216-2,/usr/share/doc/libncursesw6/copyright
+postgres,deb,libnettle8t64:amd64,3.10.1-1,/usr/share/doc/libnettle8t64/copyright
+postgres,deb,libnpth0t64:amd64,1.8-3,/usr/share/doc/libnpth0t64/copyright
+postgres,deb,libnss-wrapper:amd64,1.1.16-1,/usr/share/doc/libnss-wrapper/copyright
+postgres,deb,libp11-kit0:amd64,0.25.5-3,/usr/share/doc/libp11-kit0/copyright
+postgres,deb,libpam-modules:amd64,1.7.0-5,/usr/share/doc/libpam-modules/copyright
+postgres,deb,libpam-modules-bin,1.7.0-5,/usr/share/doc/libpam-modules-bin/copyright
+postgres,deb,libpam-runtime,1.7.0-5,/usr/share/doc/libpam-runtime/copyright
+postgres,deb,libpam0g:amd64,1.7.0-5,/usr/share/doc/libpam0g/copyright
+postgres,deb,libpcre2-8-0:amd64,10.46-1~deb13u3,/usr/share/doc/libpcre2-8-0/copyright
+postgres,deb,libperl5.40:amd64,5.40.1-6+deb13u1,/usr/share/doc/libperl5.40/copyright
+postgres,deb,libpq5:amd64,19.0-2.pgdg13+1,/usr/share/doc/libpq5/copyright
+postgres,deb,libproc2-0:amd64,2:4.0.4-9,/usr/share/doc/libproc2-0/copyright
+postgres,deb,libreadline8t64:amd64,8.2-6,/usr/share/doc/libreadline8t64/copyright
+postgres,deb,libsasl2-2:amd64,2.1.28+dfsg1-9,/usr/share/doc/libsasl2-2/copyright
+postgres,deb,libsasl2-modules-db:amd64,2.1.28+dfsg1-9,/usr/share/doc/libsasl2-modules-db/copyright
+postgres,deb,libseccomp2:amd64,2.6.0-2,/usr/share/doc/libseccomp2/copyright
+postgres,deb,libselinux1:amd64,3.8.1-1,/usr/share/doc/libselinux1/copyright
+postgres,deb,libsemanage-common,3.8.1-1,/usr/share/doc/libsemanage-common/copyright
+postgres,deb,libsemanage2:amd64,3.8.1-1,/usr/share/doc/libsemanage2/copyright
+postgres,deb,libsepol2:amd64,3.8.1-1,/usr/share/doc/libsepol2/copyright
+postgres,deb,libsmartcols1:amd64,2.41.5-0+deb13u1,/usr/share/doc/libsmartcols1/copyright
+postgres,deb,libsqlite3-0:amd64,3.46.1-7+deb13u2,/usr/share/doc/libsqlite3-0/copyright
+postgres,deb,libssl3t64:amd64,3.5.10-1~deb13u1,/usr/share/doc/libssl3t64/copyright
+postgres,deb,libstdc++6:amd64,14.2.0-19,/usr/share/doc/libstdc++6/copyright
+postgres,deb,libsystemd-shared:amd64,257.13-1~deb13u1,/usr/share/doc/libsystemd-shared/copyright
+postgres,deb,libsystemd0:amd64,257.13-1~deb13u1,/usr/share/doc/libsystemd0/copyright
+postgres,deb,libtasn1-6:amd64,4.20.0-2+deb13u1,/usr/share/doc/libtasn1-6/copyright
+postgres,deb,libtext-charwidth-perl:amd64,0.04-11+b4,/usr/share/doc/libtext-charwidth-perl/copyright
+postgres,deb,libtext-wrapi18n-perl,0.06-10,/usr/share/doc/libtext-wrapi18n-perl/copyright
+postgres,deb,libtinfo6:amd64,6.5+20250216-2,/usr/share/doc/libtinfo6/copyright
+postgres,deb,libudev1:amd64,257.13-1~deb13u1,/usr/share/doc/libudev1/copyright
+postgres,deb,libunistring5:amd64,1.3-2,/usr/share/doc/libunistring5/copyright
+postgres,deb,libuuid1:amd64,2.41.5-0+deb13u1,/usr/share/doc/libuuid1/copyright
+postgres,deb,libxml2:amd64,2.12.7+dfsg+really2.9.14-2.1+deb13u3,/usr/share/doc/libxml2/copyright
+postgres,deb,libxslt1.1:amd64,1.1.35-1.2+deb13u3,/usr/share/doc/libxslt1.1/copyright
+postgres,deb,libxxhash0:amd64,0.8.3-2,/usr/share/doc/libxxhash0/copyright
+postgres,deb,libz3-4:amd64,4.13.3-1,/usr/share/doc/libz3-4/copyright
+postgres,deb,libzstd1:amd64,1.5.7+dfsg-1+deb13u1,/usr/share/doc/libzstd1/copyright
+postgres,deb,locales,2.41-12+deb13u6,/usr/share/doc/locales/copyright
+postgres,deb,login,1:4.16.0-2+really2.41.5-0+deb13u1,/usr/share/doc/login/copyright
+postgres,deb,login.defs,1:4.17.5-0+deb13u1,/usr/share/doc/login.defs/copyright
+postgres,deb,mawk,1.3.4.20250131-1,/usr/share/doc/mawk/copyright
+postgres,deb,mount,2.41.5-0+deb13u1,/usr/share/doc/mount/copyright
+postgres,deb,ncurses-base,6.5+20250216-2,/usr/share/doc/ncurses-base/copyright
+postgres,deb,ncurses-bin,6.5+20250216-2,/usr/share/doc/ncurses-bin/copyright
+postgres,deb,netbase,6.5,/usr/share/doc/netbase/copyright
+postgres,deb,openssl,3.5.10-1~deb13u1,/usr/share/doc/openssl/copyright
+postgres,deb,openssl-provider-legacy,3.5.10-1~deb13u1,/usr/share/doc/openssl-provider-legacy/copyright
+postgres,deb,passwd,1:4.17.5-0+deb13u1,/usr/share/doc/passwd/copyright
+postgres,deb,perl,5.40.1-6+deb13u1,/usr/share/doc/perl/copyright
+postgres,deb,perl-base,5.40.1-6+deb13u1,/usr/share/doc/perl-base/copyright
+postgres,deb,perl-modules-5.40,5.40.1-6+deb13u1,/usr/share/doc/perl-modules-5.40/copyright
+postgres,deb,pinentry-curses,1.3.1-2,/usr/share/doc/pinentry-curses/copyright
+postgres,deb,postgresql-16,16.16-1.pgdg13+1,/usr/share/doc/postgresql-16/copyright
+postgres,deb,postgresql-client-16,16.16-1.pgdg13+1,/usr/share/doc/postgresql-client-16/copyright
+postgres,deb,postgresql-client-common,297.pgdg13+1,/usr/share/doc/postgresql-client-common/copyright
+postgres,deb,postgresql-common,297.pgdg13+1,/usr/share/doc/postgresql-common/copyright
+postgres,deb,procps,2:4.0.4-9,/usr/share/doc/procps/copyright
+postgres,deb,readline-common,8.2-6,/usr/share/doc/readline-common/copyright
+postgres,deb,sed,4.9-2+deb13u1,/usr/share/doc/sed/copyright
+postgres,deb,sensible-utils,0.0.25,/usr/share/doc/sensible-utils/copyright
+postgres,deb,sqv,1.3.0-3+b2,/usr/share/doc/sqv/copyright
+postgres,deb,ssl-cert,1.1.3,/usr/share/doc/ssl-cert/copyright
+postgres,deb,systemd,257.13-1~deb13u1,/usr/share/doc/systemd/copyright
+postgres,deb,sysvinit-utils,3.14-4,/usr/share/doc/sysvinit-utils/copyright
+postgres,deb,tar,1.35+dfsg-3.1,/usr/share/doc/tar/copyright
+postgres,deb,tzdata,2026f-0+deb13u1,/usr/share/doc/tzdata/copyright
+postgres,deb,ucf,3.0052,/usr/share/doc/ucf/copyright
+postgres,deb,util-linux,2.41.5-0+deb13u1,/usr/share/doc/util-linux/copyright
+postgres,deb,xz-utils,5.8.1-1+deb13u2,/usr/share/doc/xz-utils/copyright
+postgres,deb,zlib1g:amd64,1:1.3.dfsg+really1.3.1-1+deb13u1,/usr/share/doc/zlib1g/copyright
+postgres,deb,zstd,1.5.7+dfsg-1+deb13u1,/usr/share/doc/zstd/copyright
+runner,jar,HikariCP-2.5.1.jar,,review upstream
+runner,jar,JLargeArrays-1.5.jar,,review upstream
+runner,jar,JTransforms-3.1.jar,,review upstream
+runner,jar,RoaringBitmap-0.9.45.jar,,review upstream
+runner,jar,ST4-4.0.4.jar,,review upstream
+runner,jar,activation-1.1.1.jar,,META-INF/LICENSE.txt
+runner,jar,aircompressor-0.27.jar,,review upstream
+runner,jar,algebra_2.12-2.0.1.jar,,review upstream
+runner,jar,annotations-17.0.0.jar,,review upstream
+runner,jar,antlr-runtime-3.5.2.jar,,review upstream
+runner,jar,antlr4-runtime-4.9.3.jar,,review upstream
+runner,jar,aopalliance-repackaged-2.6.1.jar,,META-INF/LICENSE.md;META-INF/NOTICE.md
+runner,jar,arpack-3.0.3.jar,,review upstream
+runner,jar,arpack_combined_all-0.1.jar,,review upstream
+runner,jar,arrow-format-12.0.1.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,arrow-memory-core-12.0.1.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,arrow-memory-netty-12.0.1.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,arrow-vector-12.0.1.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,audience-annotations-0.5.0.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,avro-1.11.5.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,avro-ipc-1.11.5.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,avro-mapred-1.11.5.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,blas-3.0.3.jar,,review upstream
+runner,jar,bonecp-0.8.0.RELEASE.jar,,review upstream
+runner,jar,breeze-macros_2.12-2.1.0.jar,,review upstream
+runner,jar,breeze_2.12-2.1.0.jar,,review upstream
+runner,jar,cats-kernel_2.12-2.1.1.jar,,review upstream
+runner,jar,chill-java-0.10.0.jar,,review upstream
+runner,jar,chill_2.12-0.10.0.jar,,review upstream
+runner,jar,commons-cli-1.5.0.jar,,META-INF/LICENSE.txt;META-INF/NOTICE.txt
+runner,jar,commons-codec-1.16.1.jar,,META-INF/LICENSE.txt;META-INF/NOTICE.txt
+runner,jar,commons-collections-3.2.2.jar,,META-INF/NOTICE.txt;META-INF/LICENSE.txt
+runner,jar,commons-collections4-4.4.jar,,META-INF/LICENSE.txt;META-INF/NOTICE.txt
+runner,jar,commons-compiler-3.1.9.jar,,review upstream
+runner,jar,commons-compress-1.23.0.jar,,META-INF/LICENSE.txt;META-INF/NOTICE.txt
+runner,jar,commons-crypto-1.1.0.jar,,review upstream
+runner,jar,commons-dbcp-1.4.jar,,META-INF/LICENSE.txt;META-INF/NOTICE.txt
+runner,jar,commons-io-2.16.1.jar,,META-INF/LICENSE.txt;META-INF/NOTICE.txt
+runner,jar,commons-lang-2.6.jar,,META-INF/LICENSE.txt;META-INF/NOTICE.txt
+runner,jar,commons-lang3-3.12.0.jar,,META-INF/LICENSE.txt;META-INF/NOTICE.txt
+runner,jar,commons-logging-1.1.3.jar,,META-INF/NOTICE.txt;META-INF/LICENSE.txt
+runner,jar,commons-math3-3.6.1.jar,,META-INF/LICENSE.txt;META-INF/NOTICE.txt
+runner,jar,commons-pool-1.5.4.jar,,META-INF/LICENSE.txt;META-INF/NOTICE.txt
+runner,jar,commons-text-1.10.0.jar,,META-INF/LICENSE.txt;META-INF/NOTICE.txt
+runner,jar,compress-lzf-1.1.2.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,curator-client-2.13.0.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,curator-framework-2.13.0.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,curator-recipes-2.13.0.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,datanucleus-api-jdo-4.2.4.jar,,META-INF/NOTICE.txt;META-INF/LICENSE.txt
+runner,jar,datanucleus-core-4.1.17.jar,,META-INF/NOTICE.txt;META-INF/LICENSE.txt
+runner,jar,datanucleus-rdbms-4.1.19.jar,,META-INF/NOTICE.txt;META-INF/LICENSE.txt
+runner,jar,datasketches-java-3.3.0.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,datasketches-memory-2.1.0.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,derby-10.14.2.0.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,dropwizard-metrics-hadoop-metrics2-reporter-0.1.2.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,flatbuffers-java-1.12.0.jar,,review upstream
+runner,jar,gson-2.2.4.jar,,review upstream
+runner,jar,guava-14.0.1.jar,,review upstream
+runner,jar,hadoop-client-api-3.3.4.jar,,META-INF/LICENSE.txt;META-INF/NOTICE.txt
+runner,jar,hadoop-client-runtime-3.3.4.jar,,META-INF/NOTICE-binary;META-INF/licenses-binary/;META-INF/licenses-binary/LICENSE.protobuf.txt;META-INF/NOTICE.md;META-INF/LICENSE.md;META-INF/LICENSE.txt;META-INF/NOTICE.txt
+runner,jar,hadoop-shaded-guava-1.1.1.jar,,META-INF/NOTICE-binary;META-INF/NOTICE.txt;META-INF/licenses-binary/;META-INF/licenses-binary/LICENSE.protobuf.txt;META-INF/LICENSE.txt
+runner,jar,hadoop-yarn-server-web-proxy-3.3.4.jar,,META-INF/LICENSE.txt;META-INF/NOTICE.txt
+runner,jar,hive-beeline-2.3.9.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,hive-cli-2.3.9.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,hive-common-2.3.9.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,hive-exec-2.3.9-core.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,hive-jdbc-2.3.9.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,hive-llap-common-2.3.9.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,hive-metastore-2.3.9.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,hive-serde-2.3.9.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,hive-service-rpc-3.1.3.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,hive-shims-0.23-2.3.9.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,hive-shims-2.3.9.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,hive-shims-common-2.3.9.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,hive-shims-scheduler-2.3.9.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,hive-storage-api-2.8.1.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,hk2-api-2.6.1.jar,,META-INF/LICENSE.md;META-INF/NOTICE.md
+runner,jar,hk2-locator-2.6.1.jar,,META-INF/LICENSE.md;META-INF/NOTICE.md
+runner,jar,hk2-utils-2.6.1.jar,,META-INF/NOTICE.md;META-INF/LICENSE.md
+runner,jar,httpclient-4.5.14.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,httpcore-4.4.16.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,istack-commons-runtime-3.0.8.jar,,META-INF/LICENSE.md;META-INF/NOTICE.md
+runner,jar,ivy-2.5.3.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,jackson-annotations-2.15.2.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,jackson-core-2.15.2.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,jackson-core-asl-1.9.13.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,jackson-databind-2.15.2.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,jackson-dataformat-yaml-2.15.2.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,jackson-datatype-jsr310-2.15.2.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,jackson-mapper-asl-1.9.13.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,jackson-module-scala_2.12-2.15.2.jar,,META-INF/LICENSE
+runner,jar,jakarta.annotation-api-1.3.5.jar,,META-INF/LICENSE.md;META-INF/NOTICE.md
+runner,jar,jakarta.inject-2.6.1.jar,,META-INF/LICENSE.md;META-INF/NOTICE.md
+runner,jar,jakarta.servlet-api-4.0.3.jar,,review upstream
+runner,jar,jakarta.validation-api-2.0.2.jar,,review upstream
+runner,jar,jakarta.ws.rs-api-2.1.6.jar,,META-INF/LICENSE.md;META-INF/NOTICE.md
+runner,jar,jakarta.xml.bind-api-2.3.2.jar,,META-INF/LICENSE.md;META-INF/NOTICE.md
+runner,jar,janino-3.1.9.jar,,review upstream
+runner,jar,javassist-3.30.2-GA.jar,,review upstream
+runner,jar,javax.jdo-3.2.0-m3.jar,,META-INF/LICENSE.txt
+runner,jar,javolution-5.5.1.jar,,review upstream
+runner,jar,jaxb-runtime-2.3.2.jar,,META-INF/LICENSE.md;META-INF/NOTICE.md
+runner,jar,jcl-over-slf4j-2.0.7.jar,,META-INF/LICENSE.txt
+runner,jar,jdo-api-3.0.1.jar,,META-INF/NOTICE.txt;META-INF/LICENSE.txt
+runner,jar,jersey-client-2.47.jar,,META-INF/LICENSE.md;META-INF/NOTICE.md
+runner,jar,jersey-common-2.47.jar,,META-INF/LICENSE.md;META-INF/NOTICE.markdown;META-INF/NOTICE.md
+runner,jar,jersey-container-servlet-2.47.jar,,META-INF/LICENSE.md;META-INF/NOTICE.md
+runner,jar,jersey-container-servlet-core-2.47.jar,,META-INF/LICENSE.md;META-INF/NOTICE.md
+runner,jar,jersey-hk2-2.47.jar,,META-INF/LICENSE.md;META-INF/NOTICE.md
+runner,jar,jersey-server-2.47.jar,,META-INF/LICENSE.md;META-INF/NOTICE.markdown;META-INF/NOTICE.md
+runner,jar,jline-2.14.6.jar,,review upstream
+runner,jar,joda-time-2.12.5.jar,,META-INF/LICENSE.txt;META-INF/NOTICE.txt
+runner,jar,jodd-core-3.5.2.jar,,review upstream
+runner,jar,jpam-1.1.jar,,review upstream
+runner,jar,json-1.8.jar,,review upstream
+runner,jar,json4s-ast_2.12-3.7.0-M11.jar,,review upstream
+runner,jar,json4s-core_2.12-3.7.0-M11.jar,,review upstream
+runner,jar,json4s-jackson_2.12-3.7.0-M11.jar,,review upstream
+runner,jar,json4s-scalap_2.12-3.7.0-M11.jar,,review upstream
+runner,jar,jsr305-3.0.0.jar,,review upstream
+runner,jar,jta-1.1.jar,,META-INF/LICENSE.txt
+runner,jar,jul-to-slf4j-2.0.7.jar,,META-INF/LICENSE.txt
+runner,jar,kryo-shaded-4.0.2.jar,,review upstream
+runner,jar,kubernetes-client-6.7.2.jar,,review upstream
+runner,jar,kubernetes-client-api-6.7.2.jar,,review upstream
+runner,jar,kubernetes-httpclient-okhttp-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-admissionregistration-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-apiextensions-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-apps-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-autoscaling-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-batch-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-certificates-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-common-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-coordination-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-core-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-discovery-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-events-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-extensions-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-flowcontrol-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-gatewayapi-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-metrics-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-networking-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-node-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-policy-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-rbac-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-resource-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-scheduling-6.7.2.jar,,review upstream
+runner,jar,kubernetes-model-storageclass-6.7.2.jar,,review upstream
+runner,jar,lapack-3.0.3.jar,,review upstream
+runner,jar,leveldbjni-all-1.8.jar,,review upstream
+runner,jar,libfb303-0.9.3.jar,,review upstream
+runner,jar,libthrift-0.12.0.jar,,META-INF/LICENSE.txt;META-INF/NOTICE.txt
+runner,jar,log4j-1.2-api-2.20.0.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,log4j-api-2.20.0.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,log4j-core-2.20.0.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,log4j-slf4j2-impl-2.20.0.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,logging-interceptor-3.12.12.jar,,review upstream
+runner,jar,lz4-java-1.8.0.jar,,review upstream
+runner,jar,mesos-1.4.3-shaded-protobuf.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,metrics-core-4.2.19.jar,,review upstream
+runner,jar,metrics-graphite-4.2.19.jar,,review upstream
+runner,jar,metrics-jmx-4.2.19.jar,,review upstream
+runner,jar,metrics-json-4.2.19.jar,,review upstream
+runner,jar,metrics-jvm-4.2.19.jar,,review upstream
+runner,jar,minlog-1.3.0.jar,,review upstream
+runner,jar,netty-all-4.1.96.Final.jar,,review upstream
+runner,jar,netty-buffer-4.1.96.Final.jar,,review upstream
+runner,jar,netty-codec-4.1.96.Final.jar,,review upstream
+runner,jar,netty-codec-http-4.1.96.Final.jar,,review upstream
+runner,jar,netty-codec-http2-4.1.96.Final.jar,,review upstream
+runner,jar,netty-codec-socks-4.1.96.Final.jar,,review upstream
+runner,jar,netty-common-4.1.96.Final.jar,,review upstream
+runner,jar,netty-handler-4.1.96.Final.jar,,review upstream
+runner,jar,netty-handler-proxy-4.1.96.Final.jar,,review upstream
+runner,jar,netty-resolver-4.1.96.Final.jar,,review upstream
+runner,jar,netty-transport-4.1.96.Final.jar,,review upstream
+runner,jar,netty-transport-classes-epoll-4.1.96.Final.jar,,review upstream
+runner,jar,netty-transport-classes-kqueue-4.1.96.Final.jar,,review upstream
+runner,jar,netty-transport-native-epoll-4.1.96.Final-linux-aarch_64.jar,,review upstream
+runner,jar,netty-transport-native-epoll-4.1.96.Final-linux-x86_64.jar,,review upstream
+runner,jar,netty-transport-native-kqueue-4.1.96.Final-osx-aarch_64.jar,,review upstream
+runner,jar,netty-transport-native-kqueue-4.1.96.Final-osx-x86_64.jar,,review upstream
+runner,jar,netty-transport-native-unix-common-4.1.96.Final.jar,,review upstream
+runner,jar,objenesis-3.3.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,okhttp-3.12.12.jar,,review upstream
+runner,jar,okio-1.17.6.jar,,review upstream
+runner,jar,opencsv-2.3.jar,,review upstream
+runner,jar,orc-core-1.9.8-shaded-protobuf.jar,,review upstream
+runner,jar,orc-mapreduce-1.9.8-shaded-protobuf.jar,,review upstream
+runner,jar,orc-shims-1.9.8.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,oro-2.0.8.jar,,META-INF/LICENSE
+runner,jar,osgi-resource-locator-1.0.3.jar,,review upstream
+runner,jar,paranamer-2.8.jar,,review upstream
+runner,jar,parquet-column-1.13.1.jar,,META-INF/LICENSE
+runner,jar,parquet-common-1.13.1.jar,,review upstream
+runner,jar,parquet-encoding-1.13.1.jar,,META-INF/LICENSE
+runner,jar,parquet-format-structures-1.13.1.jar,,review upstream
+runner,jar,parquet-hadoop-1.13.1.jar,,META-INF/LICENSE
+runner,jar,parquet-jackson-1.13.1.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,pickle-1.3.jar,,review upstream
+runner,jar,py4j-0.10.9.7.jar,,review upstream
+runner,jar,rocksdbjni-8.3.2.jar,,review upstream
+runner,jar,scala-collection-compat_2.12-2.7.0.jar,,review upstream
+runner,jar,scala-compiler-2.12.18.jar,,review upstream
+runner,jar,scala-library-2.12.18.jar,,review upstream
+runner,jar,scala-parser-combinators_2.12-2.3.0.jar,,review upstream
+runner,jar,scala-reflect-2.12.18.jar,,review upstream
+runner,jar,scala-xml_2.12-2.1.0.jar,,review upstream
+runner,jar,shims-0.9.45.jar,,review upstream
+runner,jar,slf4j-api-2.0.7.jar,,META-INF/LICENSE.txt
+runner,jar,snakeyaml-2.0.jar,,review upstream
+runner,jar,snakeyaml-engine-2.6.jar,,review upstream
+runner,jar,snappy-java-1.1.10.5.jar,,review upstream
+runner,jar,spark-catalyst_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-common-utils_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-core_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE;META-INF/NOTICE.txt
+runner,jar,spark-graphx_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-hive-thriftserver_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-hive_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-kubernetes_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-kvstore_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-launcher_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-mesos_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-mllib-local_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-mllib_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-network-common_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-network-shuffle_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-repl_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-sketch_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-sql-api_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-sql_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-streaming_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-tags_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-unsafe_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spark-yarn_2.12-3.5.10.jar,,META-INF/NOTICE;META-INF/LICENSE
+runner,jar,spire-macros_2.12-0.17.0.jar,,review upstream
+runner,jar,spire-platform_2.12-0.17.0.jar,,review upstream
+runner,jar,spire-util_2.12-0.17.0.jar,,review upstream
+runner,jar,spire_2.12-0.17.0.jar,,review upstream
+runner,jar,stax-api-1.0.1.jar,,review upstream
+runner,jar,stream-2.9.6.jar,,review upstream
+runner,jar,super-csv-2.2.0.jar,,review upstream
+runner,jar,threeten-extra-1.7.1.jar,,META-INF/LICENSE.txt
+runner,jar,tink-1.9.0.jar,,review upstream
+runner,jar,transaction-api-1.1.jar,,META-INF/LICENSE.txt
+runner,jar,univocity-parsers-2.9.1.jar,,review upstream
+runner,jar,xbean-asm9-shaded-4.23.jar,,META-INF/LICENSE;META-INF/NOTICE
+runner,jar,xz-1.9.jar,,review upstream
+runner,jar,zjsonpatch-0.3.0.jar,,review upstream
+runner,jar,zookeeper-3.6.3.jar,,review upstream
+runner,jar,zookeeper-jute-3.6.3.jar,,review upstream
+runner,jar,zstd-jni-1.5.5-4.jar,,review upstream
+runner,psycopg-binary,libcom_err-2abe824b.so.2.1,,wheel and upstream notices
+runner,psycopg-binary,libcrypto-15969dba.so.3,,wheel and upstream notices
+runner,psycopg-binary,libgssapi_krb5-497db0c6.so.2.2,,wheel and upstream notices
+runner,psycopg-binary,libk5crypto-b1f99d5c.so.3.1,,wheel and upstream notices
+runner,psycopg-binary,libkeyutils-dfe70bd6.so.1.5,,wheel and upstream notices
+runner,psycopg-binary,libkrb5-fcafa220.so.3.3,,wheel and upstream notices
+runner,psycopg-binary,libkrb5support-d0bcff84.so.0.1,,wheel and upstream notices
+runner,psycopg-binary,liblber-f2656508.so.2.0.200,,wheel and upstream notices
+runner,psycopg-binary,libldap-be84c5ef.so.2.0.200,,wheel and upstream notices
+runner,psycopg-binary,libpcre-9513aab5.so.1.2.0,,wheel and upstream notices
+runner,psycopg-binary,libpq-9b38f5e3.so.5.17,,wheel and upstream notices
+runner,psycopg-binary,libsasl2-883649fd.so.3.0.0,,wheel and upstream notices
+runner,psycopg-binary,libselinux-0922c95c.so.1,,wheel and upstream notices
+runner,psycopg-binary,libssl-4a840876.so.3,,wheel and upstream notices
+runner,pyarrow,lib.cpython-312-x86_64-linux-gnu.so,,wheel and upstream notices
+runner,pyarrow,libarrow.so.2600,,wheel and upstream notices
+runner,pyarrow,libarrow_acero.so.2600,,wheel and upstream notices
+runner,pyarrow,libarrow_compute.so.2600,,wheel and upstream notices
+runner,pyarrow,libarrow_dataset.so.2600,,wheel and upstream notices
+runner,pyarrow,libarrow_flight.so.2600,,wheel and upstream notices
+runner,pyarrow,libarrow_python.so,,wheel and upstream notices
+runner,pyarrow,libarrow_python.so.2600,,wheel and upstream notices
+runner,pyarrow,libarrow_python.so.2600.1.0,,wheel and upstream notices
+runner,pyarrow,libarrow_python_flight.so,,wheel and upstream notices
+runner,pyarrow,libarrow_python_flight.so.2600,,wheel and upstream notices
+runner,pyarrow,libarrow_python_flight.so.2600.1.0,,wheel and upstream notices
+runner,pyarrow,libarrow_python_parquet_encryption.so,,wheel and upstream notices
+runner,pyarrow,libarrow_python_parquet_encryption.so.2600,,wheel and upstream notices
+runner,pyarrow,libarrow_python_parquet_encryption.so.2600.1.0,,wheel and upstream notices
+runner,pyarrow,libarrow_s3.so.2600,,wheel and upstream notices
+runner,pyarrow,libarrow_substrait.so.2600,,wheel and upstream notices
+runner,pyarrow,libparquet.so.2600,,wheel and upstream notices

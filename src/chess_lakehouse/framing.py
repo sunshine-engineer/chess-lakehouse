@@ -1,4 +1,5 @@
 """Stream a Lichess standard archive into bounded JSONL files for both engines."""
+
 from __future__ import annotations
 
 import io
@@ -70,7 +71,9 @@ def parse_frame(record: dict, month: str, stamp: str) -> tuple:
     try:
         if game is None:
             raise ValueError("empty PGN frame")
-        match = re.fullmatch(r"https?://lichess\.org/([A-Za-z0-9]{8})", game.headers.get("Site", ""))
+        match = re.fullmatch(
+            r"https?://lichess\.org/([A-Za-z0-9]{8})", game.headers.get("Site", "")
+        )
         game_id = match[1] if match else None
         models = transform(game, month, stamp)
         return record["record_number"], game_id, json.dumps(models), None

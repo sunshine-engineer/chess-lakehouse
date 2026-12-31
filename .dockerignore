@@ -1,9 +1,18 @@
-.git
-.venv*
-data
-.env
-__pycache__
-.pytest_cache
-*.egg-info
-notebooks
-reports
+**
+!requirements.lock
+!experiments/spark4/requirements.lock
+!requirements-build.lock
+!requirements-test.lock
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+!demo/*.py
+!src/chess_lakehouse/*.py
+!src/chess_lakehouse/schema.sql
+!src/chess_lakehouse/optimized/*.py
+!src/chess_lakehouse/migrations/*.sql
+!config/pipeline.toml
+!sql/analytics/*.sql
+!tests/fixtures/games.pgn
+!tests/test_*.py
+# The scheduler runs on the host with the Docker CLI.
+tests/test_benchmark.py

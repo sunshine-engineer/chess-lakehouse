@@ -1,7 +1,8 @@
 """Offline integration tests: real compressed PGN, database, and Parquet."""
+
 import json
-from pathlib import Path
 import sqlite3
+from pathlib import Path
 from unittest.mock import patch
 
 import chess.pgn
@@ -10,7 +11,7 @@ import pyarrow.parquet as pq
 import pytest
 import zstandard as zstd
 
-from chess_lakehouse.models import RecordVisitor, transform, time_control
+from chess_lakehouse.models import RecordVisitor, time_control, transform
 from chess_lakehouse.pipeline import download, main, process_archive, sha256_file, validate_config
 
 FIXTURE = Path(__file__).parent / "fixtures" / "games.pgn"
@@ -28,21 +29,37 @@ def test_end_to_end_and_rerun(archive, tmp_path, size):
     output = tmp_path / "lake"
     for _ in range(2):
         report = process_archive(archive, output, "2013-01", size)
-        assert (report["input_games"], report["accepted_games"], report["rejected_games"],
-                report["duplicate_games"]) == (5, 2, 2, 1)
+        assert (
+            report["input_games"],
+            report["accepted_games"],
+            report["rejected_games"],
+            report["duplicate_games"],
+        ) == (5, 2, 2, 1)
         run = output / "runs" / json.loads((output / "CURRENT.json").read_text())["run_id"]
         with sqlite3.connect(run / "warehouse.sqlite") as conn:
             assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
             assert conn.execute("SELECT count(*) FROM fact_game").fetchone()[0] == 2
-            assert conn.execute("SELECT date_key FROM fact_game WHERE game_id='test0001'").fetchone()[0] == "2012-12-31"
-            assert conn.execute("SELECT latest_title FROM dim_player WHERE latest_title IS NOT NULL").fetchone()[0] == "FM"
+            assert (
+                conn.execute("SELECT date_key FROM fact_game WHERE game_id='test0001'").fetchone()[
+                    0
+                ]
+                == "2012-12-31"
+            )
+            assert (
+                conn.execute(
+                    "SELECT latest_title FROM dim_player WHERE latest_title IS NOT NULL"
+                ).fetchone()[0]
+                == "FM"
+            )
         for table, expected in report["tables"].items():
             folder = run / "parquet" / table
             data = pq.read_table(folder)
             assert data.num_rows == expected
             if table == "fact_game":
                 assert data.column("black_rating").type == pa.int64()
-        assert "Alice" not in (run / "warehouse.sqlite").read_bytes().decode("utf-8", errors="ignore")
+        assert "Alice" not in (run / "warehouse.sqlite").read_bytes().decode(
+            "utf-8", errors="ignore"
+        )
 
 
 def test_failed_run_preserves_current(archive, tmp_path):
@@ -56,16 +73,36 @@ def test_failed_run_preserves_current(archive, tmp_path):
     assert len(list((output / "runs").iterdir())) == 1
 
 
-@pytest.mark.parametrize("month,enabled,size", [("all", False, 2), ("2013-01,2013-02", False, 2),
-    ("2013-02", False, 2), ("2013-01", True, 2), ("2013-01", False, 0)])
+@pytest.mark.parametrize(
+    "month,enabled,size",
+    [
+        ("all", False, 2),
+        ("2013-01,2013-02", False, 2),
+        ("2013-02", False, 2),
+        ("2013-01", True, 2),
+        ("2013-01", False, 0),
+    ],
+)
 def test_guard(month, enabled, size):
     with pytest.raises(ValueError):
-        validate_config(dict(test_month="2013-01", all_months_enabled=enabled,
-                             archive_sha256="a" * 64), month, size)
+        validate_config(
+            dict(test_month="2013-01", all_months_enabled=enabled, archive_sha256="a" * 64),
+            month,
+            size,
+        )
 
 
-@pytest.mark.parametrize("change", [{"UTCDate": "2013.02.30"}, {"TimeControl": "oops"},
-    {"Result": "*"}, {"White": "?"}, {"Site": "https://evil.example/abc"}, {"ECO": "Z90"}])
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"UTCDate": "2013.02.30"},
+        {"TimeControl": "oops"},
+        {"Result": "*"},
+        {"White": "?"},
+        {"Site": "https://evil.example/abc"},
+        {"ECO": "Z90"},
+    ],
+)
 def test_invalid_records(change):
     with FIXTURE.open() as stream:
         game = chess.pgn.read_game(stream, Visitor=RecordVisitor)
@@ -74,8 +111,17 @@ def test_invalid_records(change):
         transform(game, "2013-01", "test")
 
 
-@pytest.mark.parametrize("control,speed", [("15+0", "ultrabullet"), ("60+0", "bullet"),
-    ("180+0", "blitz"), ("600+0", "rapid"), ("1800+0", "classical"), ("-", "unknown")])
+@pytest.mark.parametrize(
+    "control,speed",
+    [
+        ("15+0", "ultrabullet"),
+        ("60+0", "bullet"),
+        ("180+0", "blitz"),
+        ("600+0", "rapid"),
+        ("1800+0", "classical"),
+        ("-", "unknown"),
+    ],
+)
 def test_speed(control, speed):
     assert time_control(control)["speed"] == speed
 
@@ -139,8 +185,10 @@ def test_cli_lock_prevents_concurrent_run(tmp_path):
 
 def test_cli_offline_success(archive, tmp_path):
     config = tmp_path / "pipeline.toml"
-    config.write_text('test_month = "2013-01"\nall_months_enabled = false\nchunk_size = 2\n'
-                      f'archive_sha256 = "{sha256_file(archive)}"\n')
+    config.write_text(
+        'test_month = "2013-01"\nall_months_enabled = false\nchunk_size = 2\n'
+        f'archive_sha256 = "{sha256_file(archive)}"\n'
+    )
     output = tmp_path / "out"
     with patch("chess_lakehouse.pipeline.download", side_effect=AssertionError("network called")):
         main(["--config", str(config), "--archive", str(archive), "--output", str(output)])
@@ -152,6 +200,7 @@ def test_nullable_integer_schema(tmp_path):
     pgn = FIXTURE.read_text().split('[Event "Synthetic fixture invalid rating"]')[0]
     # Remove all known ratings: even entirely-null columns must remain int64.
     import re
+
     pgn = re.sub(r'\[(White|Black)Elo "[^"]*"\]', r'[\1Elo "?"]', pgn)
     archive = tmp_path / "nulls.zst"
     archive.write_bytes(zstd.ZstdCompressor().compress(pgn.encode()))

@@ -1,20 +1,21 @@
 """Checksummed Parquet shards and atomic manifests; no full-month buffering."""
+
 from __future__ import annotations
 
-from contextlib import contextmanager
 import fcntl
 import hashlib
 import io
 import json
 import os
-from pathlib import Path
 import shutil
+from contextlib import contextmanager
+from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 import zstandard as zstd
 
-from ..pipeline import sha256_file
+from ..checksums import sha256_file
 from .settings import VERSION
 
 FRAME_SCHEMA = pa.schema([("record_number", pa.int64()), ("pgn", pa.string())])
@@ -124,14 +125,27 @@ def prepare(archive, settings, interrupt_after_shards=None):
     The source is not seekable. This avoids repeating downstream parsing/loading,
     but does not claim to avoid decompression up to the last committed record.
     """
-    signature = hashlib.sha256(json.dumps(dict(version=VERSION,
-        source=settings.source.sha256, target=settings.frame_target_bytes,
-        maximum=settings.max_record_bytes), sort_keys=True).encode()).hexdigest()[:24]
+    signature = hashlib.sha256(
+        json.dumps(
+            dict(
+                version=VERSION,
+                source=settings.source.sha256,
+                target=settings.frame_target_bytes,
+                maximum=settings.max_record_bytes,
+            ),
+            sort_keys=True,
+        ).encode()
+    ).hexdigest()[:24]
     root = settings.data_root / "framed" / signature
     manifest_path = root / "manifest.json"
     with file_lock(root / ".lock"):
-        manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else dict(
-            version=VERSION, source_sha256=settings.source.sha256, complete=False, shards=[])
+        manifest = (
+            json.loads(manifest_path.read_text())
+            if manifest_path.exists()
+            else dict(
+                version=VERSION, source_sha256=settings.source.sha256, complete=False, shards=[]
+            )
+        )
         for entry in manifest["shards"]:
             verify_file(entry, FRAME_SCHEMA)
         if manifest["complete"]:
@@ -146,11 +160,18 @@ def prepare(archive, settings, interrupt_after_shards=None):
             check_disk(root, settings.min_free_disk_bytes, buffered)
             index = len(manifest["shards"])
             entry = write_parquet(root / f"part-{index:06d}.parquet", [rows], FRAME_SCHEMA)
-            entry.update(shard_id=index, first_record=rows[0]["record_number"], last_record=rows[-1]["record_number"])
+            entry.update(
+                shard_id=index,
+                first_record=rows[0]["record_number"],
+                last_record=rows[-1]["record_number"],
+            )
             manifest["shards"].append(entry)
             atomic_json(manifest_path, manifest)
             rows, buffered = [], 0
-            if interrupt_after_shards is not None and len(manifest["shards"]) >= interrupt_after_shards:
+            if (
+                interrupt_after_shards is not None
+                and len(manifest["shards"]) >= interrupt_after_shards
+            ):
                 raise InterruptedError("injected framing interruption")
 
         for number, pgn in enumerate(iter_games(archive, settings.max_record_bytes), 1):
